@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Busca en las wikis oficiales de tus videojuegos desde un solo lugar, sin anuncios y también sin conexión." />
+    <meta name="theme-color" content="#1c1e3a" />
+    <title>Inicio - Wikiverse</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon-180x180.png" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/shell.css" />
+    <script type="module" src="/js/pages/inicio.js"></script>
+  </head>
+  <body data-guard="auth">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="topbar" data-topbar></header>
+    <div data-offline-banner></div>
+
+    <main id="contenido" class="shell__main">
+      <section class="page">
+        <h1 data-greeting>Hola</h1>
+        <p class="page__lead" data-intro></p>
+
+        <div class="empty" data-for-role="SUPERADMIN" hidden>
+          <h2>Empieza por las cuentas</h2>
+          <p>Asigna el rol de curador a quien vaya a preparar guías y desactiva las cuentas que ya no se usen.</p>
+          <a class="button button--primary" href="/usuarios.html">Gestionar usuarios</a>
+        </div>
+
+        <div class="empty" data-for-role="CURADOR JUGADOR" hidden>
+          <h2>La búsqueda en wikis llega en la siguiente versión</h2>
+          <p>Tu cuenta ya está lista. En cuanto se agreguen los primeros juegos podrás buscar en sus wikis desde aquí.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -196,7 +196,6 @@ function replyForm(threadId) {
     textarea,
     error,
     h('div', { class: 'reply__bar' },
-      h('span', { class: 'muted reply__hint' }, 'Ctrl + Enter para enviar. Responder reinicia las 24 h del tema.'),
       counter,
       send))
 

@@ -1,7 +1,7 @@
 // Service worker de Wikiverse.
 // Cambia CACHE_VERSION cada vez que se modifiquen archivos del frontend para que
 // los dispositivos descarguen la versión nueva.
-const CACHE_VERSION = 'v6'
+const CACHE_VERSION = 'v7'
 const CACHE_NAME = `wikiverse-${CACHE_VERSION}`
 
 const PAGES = [

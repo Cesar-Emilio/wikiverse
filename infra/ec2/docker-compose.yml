@@ -1,7 +1,9 @@
 # Entorno compartido de la EC2 (~/environment): proxy inverso, certificados y MySQL.
-# Se levanta a mano una sola vez; los proyectos los despliega Jenkins y se unen a la red proxy-net.
+# Se levanta a mano; los proyectos los despliega Jenkins y se unen a las redes:
+#   proxy-net: nginx y los contenedores de cada proyecto
+#   bd-net:    MySQL y las APIs
 #
-#   docker network create proxy-net      (solo la primera vez)
+#   docker network create proxy-net && docker network create bd-net   (solo la primera vez)
 #   docker compose up -d
 #
 # Puertos abiertos en el host: 80 y 443 (nginx) y 3306 (MySQL). Jenkins usa el 8080 fuera de Docker.
@@ -15,6 +17,8 @@ services:
       - "443:443"
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      # Rutas de cada proyecto: un archivo por proyecto, incluidos en el servidor HTTPS
+      - ./nginx/proyectos:/etc/nginx/proyectos:ro
       - ./certbot/conf:/etc/letsencrypt:ro
       - ./certbot/www:/var/www/certbot:ro
     # Recarga la configuración cada 6 h para tomar los certificados que renueve certbot
@@ -46,10 +50,12 @@ services:
       # Scripts que crean las bases y usuarios la primera vez que arranca con el volumen vacío
       - ./mysql/init:/docker-entrypoint-initdb.d:ro
     networks:
-      - proxy-net
+      - bd-net
 
 networks:
   proxy-net:
+    external: true
+  bd-net:
     external: true
 
 volumes:

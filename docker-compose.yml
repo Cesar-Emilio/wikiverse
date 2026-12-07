@@ -1,7 +1,8 @@
 # Wikiverse: API (Spring Boot) y frontend (nginx). Lo levanta Jenkins con:
 #   docker compose -p wikiverse-<test|prod> --env-file <credencial> up -d
-# Ningún contenedor publica puertos en el host: el proxy inverso de la EC2 los alcanza por nombre
-# dentro de la red proxy-net, que comparten también nginx y MySQL.
+# Ningún contenedor publica puertos en el host. Redes compartidas de la EC2:
+#   proxy-net: nginx alcanza al frontend y a la API por nombre
+#   bd-net:    solo la API llega a MySQL (el frontend y nginx no la ven)
 services:
   api:
     build: ./backend
@@ -25,6 +26,7 @@ services:
       JAVA_TOOL_OPTIONS: ${JAVA_OPTS:--Xmx320m}
     networks:
       - proxy-net
+      - bd-net
 
   front:
     build: ./frontend
@@ -38,4 +40,6 @@ services:
 
 networks:
   proxy-net:
+    external: true
+  bd-net:
     external: true

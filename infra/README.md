@@ -8,11 +8,13 @@ Internet ─443/80─► nginx ──┬──► wikiverse-front-prod:80    /wi
                            ├──► wikiverse-front-test:80    /wikiverse-test/
                            └──► wikiverse-api-test:8080    /wikiverse-test/api/ ──► mysql:3306
          ─3306──────────────────────────────────────────────────────────────────► mysql
-Host: Jenkins :8080 (fuera de Docker)            Todo dentro de la red de Docker proxy-net
+Host: Jenkins :8080 (fuera de Docker)
+Redes: proxy-net (nginx, frontends y APIs) · bd-net (APIs y MySQL)
 ```
 
 - **Grupo de seguridad:** solo 22 (SSH), 8080 (Jenkins), 80, 443 y 3306.
-- **Contenedores de los proyectos:** no publican puertos. nginx los alcanza por nombre dentro de `proxy-net`.
+- **Contenedores de los proyectos:** no publican puertos. nginx los alcanza por nombre dentro de `proxy-net`, y solo las APIs llegan a MySQL por `bd-net`.
+- **Rutas de nginx:** cada proyecto tiene su archivo en `nginx/proyectos/<proyecto>.conf`. `default.conf` los incluye a todos dentro del mismo servidor HTTPS.
 - **MySQL:** un solo contenedor con una base por ambiente: `wikiverse_prod` y `wikiverse_test`.
 
 ## Archivos
@@ -25,18 +27,24 @@ Host: Jenkins :8080 (fuera de Docker)            Todo dentro de la red de Docker
 | `frontend/Dockerfile` | nginx con los archivos estáticos (`frontend/docker/nginx.conf`) |
 | `.env.example` | Variables de cada ambiente: van en Jenkins como credencial |
 | `infra/ec2/` | Entorno compartido de la EC2: nginx, certbot y MySQL |
+| `infra/ec2/nginx/proyectos/wikiverse.conf` | Rutas de Wikiverse (`/wikiverse/` y `/wikiverse-test/`) |
 
 ## 1. Entorno de la EC2 (una sola vez)
 
 En `~/environment`, donde ya están `certbot/` y el compose de nginx:
 
-1. Crea la red compartida:
+1. Crea las redes compartidas, si no existen:
    ```bash
    docker network create proxy-net
+   docker network create bd-net
    ```
-2. Reemplaza `docker-compose.yml` y `nginx/default.conf` por los de `infra/ec2/`.
-   - Si tienes otros proyectos, conserva sus `location` en el `default.conf`, apuntando a sus contenedores por nombre.
+2. Copia `docker-compose.yml`, `nginx/default.conf` y `nginx/proyectos/wikiverse.conf` de `infra/ec2/`.
+   - Cada proyecto pone sus `location` en su propio `nginx/proyectos/<proyecto>.conf`, apuntando a sus contenedores por nombre.
 3. Copia `infra/ec2/mysql/init/01-wikiverse.sh` a `~/environment/mysql/init/`. Crea la base `wikiverse_prod`, la base `wikiverse_test` y el usuario `wikiverse` la primera vez que arranca MySQL.
+   - Si el volumen de MySQL ya tenía datos, el script no corre solo. Córrelo una vez a mano:
+     ```bash
+     docker exec -i mysql sh < mysql/init/01-wikiverse.sh
+     ```
 4. Crea `~/environment/.env` a partir de `infra/ec2/.env.example` con las contraseñas de MySQL.
 5. Levanta todo:
    ```bash

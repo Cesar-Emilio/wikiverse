@@ -1,0 +1,124 @@
+.table-wrap {
+  overflow-x: auto;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.users-table th {
+  padding: 0.75rem 1rem;
+  border-bottom: 2px solid var(--ink);
+  background: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: left;
+}
+
+.users-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.users-table tr:last-child td {
+  border-bottom: none;
+}
+
+.users-table select {
+  width: auto;
+  min-width: 9rem;
+}
+
+.users-table__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.users-table__email {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.users-table tr.is-inactive .users-table__name,
+.users-table tr.is-inactive .users-table__email {
+  color: #8a8da6;
+}
+
+.you {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status--on {
+  color: var(--moss);
+  font-weight: 700;
+}
+
+/* Interruptor de cuenta activa */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.toggle__knob {
+  position: relative;
+  width: 2.5rem;
+  height: 1.4rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--line);
+  transition: background 120ms ease;
+}
+
+.toggle__knob::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  box-sizing: content-box;
+  transform: translateX(0);
+  transition: transform 120ms ease;
+  margin: -2px;
+}
+
+.toggle--on {
+  color: var(--moss);
+  font-weight: 700;
+}
+
+.toggle--on .toggle__knob {
+  background: var(--moss);
+}
+
+.toggle--on .toggle__knob::after {
+  transform: translateX(1.1rem);
+}
+
+.toggle:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}

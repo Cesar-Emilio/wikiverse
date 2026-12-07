@@ -1,8 +1,14 @@
 // Service worker de Wikiverse.
 // Cambia CACHE_VERSION cada vez que se modifiquen archivos del frontend para que
 // los dispositivos descarguen la versión nueva.
-const CACHE_VERSION = 'v10'
+const CACHE_VERSION = 'v11'
 const CACHE_NAME = `wikiverse-${CACHE_VERSION}`
+// Imágenes de otros sitios (portadas, imágenes de las wikis). No dependen de la versión de la app.
+const IMAGE_CACHE = 'wikiverse-images'
+const MAX_IMAGES = 300
+// Imágenes de las páginas guardadas: las llena offline-pages.js y solo se vacía al quitar la página.
+const SAVED_IMAGE_CACHE = 'wikiverse-saved-images'
+const KEEP = [CACHE_NAME, IMAGE_CACHE, SAVED_IMAGE_CACHE]
 
 const PAGES = [
   'index', 'login', 'registro', 'usuarios', '404',
@@ -51,22 +57,35 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys
-        .filter((key) => key.startsWith('wikiverse-') && key !== CACHE_NAME)
+        .filter((key) => key.startsWith('wikiverse-') && !KEEP.includes(key))
         .map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   )
 })
 
+/*
+ * Estrategias:
+ *  - Páginas HTML ............ network first (contenido al día; sin red, la copia guardada).
+ *  - Fuentes e íconos ........ cache first (no cambian entre versiones de la app).
+ *  - Estilos y scripts ....... stale-while-revalidate (abre al instante y se actualiza detrás).
+ *  - Imágenes de otros sitios  cache first en su propia caché (portadas y páginas guardadas sin conexión).
+ *  - /api/ ................... solo red: son datos por usuario y deben estar al día.
+ */
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
 
   const url = new URL(request.url)
-  // La API siempre va a la red: los datos no se sirven desde la caché
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return
+  if (url.origin !== self.location.origin) {
+    if (request.destination === 'image' && url.protocol === 'https:') event.respondWith(remoteImage(event, request))
+    return
+  }
+  if (url.pathname.startsWith('/api/')) return
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request))
+  } else if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(cacheFirst(request))
   } else {
     event.respondWith(staleWhileRevalidate(event, request))
   }
@@ -85,7 +104,17 @@ async function networkFirst(request) {
   }
 }
 
-/** Estilos, scripts, íconos y fuentes: respuesta inmediata desde caché y se actualiza en segundo plano. */
+/** Fuentes e íconos: si ya están guardados no se vuelven a pedir. */
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE_NAME)
+  const cached = await cache.match(request)
+  if (cached) return cached
+  const response = await fetch(request)
+  if (response.ok) cache.put(request, response.clone())
+  return response
+}
+
+/** Estilos y scripts: respuesta inmediata desde caché y se actualiza en segundo plano. */
 async function staleWhileRevalidate(event, request) {
   const cache = await caches.open(CACHE_NAME)
   const cached = await cache.match(request)
@@ -100,4 +129,44 @@ async function staleWhileRevalidate(event, request) {
     return cached
   }
   return update
+}
+
+/**
+ * Portadas e imágenes de las wikis. Se piden con CORS (Fandom, wiki.gg y Steam lo permiten) para
+ * guardar una respuesta normal; las de sitios sin CORS se muestran pero no se guardan, porque las
+ * respuestas opacas ocupan mucho de la cuota del navegador.
+ */
+async function remoteImage(event, request) {
+  const options = { ignoreVary: true }
+  const cached = (await caches.match(request.url, { ...options, cacheName: SAVED_IMAGE_CACHE }))
+    ?? (await caches.match(request.url, { ...options, cacheName: IMAGE_CACHE }))
+  if (cached) return cached
+  try {
+    const response = await fetchCors(request.url)
+    if (response.ok) {
+      const copy = response.clone()
+      event.waitUntil(caches.open(IMAGE_CACHE).then(async (cache) => {
+        await cache.put(request.url, copy)
+        await trim(cache, MAX_IMAGES)
+      }))
+    }
+    return response
+  } catch {
+    return fetch(request).catch(() => Response.error())
+  }
+}
+
+/**
+ * Pide una imagen con CORS. Si falla se intenta una vez más sin la caché HTTP: el navegador pudo
+ * haberla guardado antes desde un <img> normal y esa copia no siempre sirve para una petición CORS.
+ */
+function fetchCors(url) {
+  const options = { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' }
+  return fetch(url, options).catch(() => fetch(url, { ...options, cache: 'reload' }))
+}
+
+/** Borra las imágenes más antiguas cuando la caché pasa del límite. */
+async function trim(cache, max) {
+  const keys = await cache.keys()
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((key) => cache.delete(key)))
 }

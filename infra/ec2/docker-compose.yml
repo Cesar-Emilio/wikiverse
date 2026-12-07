@@ -1,0 +1,56 @@
+# Entorno compartido de la EC2 (~/environment): proxy inverso, certificados y MySQL.
+# Se levanta a mano una sola vez; los proyectos los despliega Jenkins y se unen a la red proxy-net.
+#
+#   docker network create proxy-net      (solo la primera vez)
+#   docker compose up -d
+#
+# Puertos abiertos en el host: 80 y 443 (nginx) y 3306 (MySQL). Jenkins usa el 8080 fuera de Docker.
+services:
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    # Recarga la configuración cada 6 h para tomar los certificados que renueve certbot
+    command: /bin/sh -c 'while :; do sleep 6h; nginx -s reload; done & exec nginx -g "daemon off;"'
+    networks:
+      - proxy-net
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: certbot
+    restart: unless-stopped
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: /bin/sh
+    command: -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot; sleep 12h & wait $${!}; done'
+
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD}
+      WIKIVERSE_DB_PASSWORD: ${WIKIVERSE_DB_PASSWORD:?Falta WIKIVERSE_DB_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # Scripts que crean las bases y usuarios la primera vez que arranca con el volumen vacío
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - proxy-net
+
+networks:
+  proxy-net:
+    external: true
+
+volumes:
+  mysql-data:

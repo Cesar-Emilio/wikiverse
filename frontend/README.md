@@ -8,6 +8,7 @@ Sitio estático en HTML, CSS y JavaScript (módulos ES), sin frameworks ni paso 
 frontend/
 ├── index.html            Inicio (según el rol)
 ├── 404.html
+├── Dockerfile            Imagen nginx para el despliegue (configuración en docker/nginx.conf)
 ├── manifest.webmanifest  Datos para instalar la PWA
 ├── sw.js                 Service worker: caché de la app y modo sin conexión
 ├── pages/                Una página por pantalla, agrupadas por área
@@ -27,7 +28,12 @@ frontend/
 └── assets/               Íconos, tipografías y capturas de la PWA
 ```
 
-Los módulos se importan con rutas absolutas (`/js/core/api.js`), así que el sitio debe servirse desde la raíz del dominio.
+Todas las rutas son relativas, así que la app funciona en cualquier ruta del dominio: `/` en local, `/wikiverse/` y `/wikiverse-test/` detrás del proxy.
+
+- Cada página declara su raíz con `<base href>` (`./` en `index.html`, `../../` en `pages/<área>/`). Los enlaces se escriben sin `/` inicial: `pages/foro/foro.html`.
+- Los `import` son relativos al propio módulo: `../core/api.js`.
+- La API se llama en `<raíz de la app>/api/...`.
+- Para comparar la página actual se usa `appPath()` de `js/core/dom.js`, no `location.pathname`.
 
 ## Pantallas
 
@@ -52,6 +58,6 @@ Las páginas guardadas se descargan en IndexedDB, con sus imágenes en la caché
 
 3. Abre `http://localhost:5500/pages/auth/login.html`.
 
-En desarrollo, `js/core/config.js` envía las llamadas a `http://localhost:8080`. En producción el proxy inverso sirve el frontend y `/api` en el mismo dominio.
+En desarrollo, `js/core/config.js` envía las llamadas a `http://localhost:8080`. En producción el proxy inverso publica el frontend y su API bajo la misma ruta (ver `infra/README.md`).
 
 Cuando cambies archivos del frontend, sube `CACHE_VERSION` en `sw.js` para que los dispositivos tomen la versión nueva.

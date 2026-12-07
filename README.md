@@ -37,17 +37,30 @@ wikiverse/
 │       ├── client/                  Cliente de MediaWiki y limpieza del HTML
 │       ├── config/                  Propiedades y datos iniciales
 │       └── exception/               Errores de la API
-└── frontend/                        PWA en HTML, CSS y JavaScript
-    ├── index.html, 404.html, sw.js, manifest.webmanifest
-    ├── pages/<área>/                Páginas: auth, lectura, juegos, foro, curaduria, moderacion, admin
-    ├── js/                          core, shell, features y pages/<área>
-    ├── css/
-    └── assets/
+├── frontend/                        PWA en HTML, CSS y JavaScript
+│   ├── index.html, 404.html, sw.js, manifest.webmanifest
+│   ├── pages/<área>/                Páginas: auth, lectura, juegos, foro, curaduria, moderacion, admin
+│   ├── js/                          core, shell, features y pages/<área>
+│   ├── css/
+│   └── assets/
+├── infra/                           Despliegue: entorno de la EC2 (nginx, certbot, MySQL) y guía
+├── docker-compose.yml               API y frontend en Docker
+├── Jenkinsfile                      Pipeline de test y prod
+└── .env.example                     Variables de cada ambiente (credencial de Jenkins)
 ```
 
 ## Datos de ejemplo
 
 Con la variable `DEMO_DATA=true`, el backend carga al arrancar (solo si aún no hay juegos) 19 juegos con 28 wikis reales, entre ellos Minecraft, Terraria, Pokémon, Stardew Valley, Hollow Knight y Elden Ring. Cada uno trae su wiki vigente y, cuando existe, la copia de Fandom marcada como sin mantenimiento.
+
+## Despliegue
+
+En una EC2 con Docker y Jenkins, detrás de un proxy inverso con HTTPS:
+
+- Prod: https://cesarzpll.duckdns.org/wikiverse/
+- Test: https://cesarzpll.duckdns.org/wikiverse-test/
+
+Los pasos están en [infra/README.md](infra/README.md).
 
 ## Flujo de ramas
 

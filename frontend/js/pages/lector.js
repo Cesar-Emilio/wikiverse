@@ -174,6 +174,8 @@ async function load(user) {
     // Si está guardada, se actualiza la copia sin conexión con la versión más reciente
     if (savedItem) storePage(page).catch(() => {})
     render(page, { savedItem, offlineCopy: false, canFeature })
+    // Se anota en el historial del inicio; si falla no afecta la lectura
+    api('/api/me/history', { method: 'POST', body: { sourceId: page.sourceId, title: page.title } }).catch(() => {})
   } catch (error) {
     const copy = await readPage(sourceId, requestedTitle)
     if (copy && (!(error instanceof ApiError) || error.isNetworkError || error.status >= 500)) {

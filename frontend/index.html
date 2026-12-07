@@ -64,6 +64,15 @@
             <span class="shortcut__text">Prepara guías, checklists y páginas destacadas de tus juegos asignados.</span>
           </a>
 
+          <section class="detail-section" aria-labelledby="titulo-historial">
+            <div class="section-head">
+              <h2 id="titulo-historial">Visto recientemente</h2>
+              <button type="button" class="button button--small button--danger-quiet" data-clear-history data-requires-online hidden>Borrar historial</button>
+            </div>
+            <p class="notice" role="status" aria-live="polite" data-history-status></p>
+            <div data-history></div>
+          </section>
+
           <section class="detail-section" aria-labelledby="titulo-mis-juegos">
             <h2 id="titulo-mis-juegos">Tus juegos</h2>
             <div data-followed></div>
@@ -72,6 +81,14 @@
           <section class="detail-section" aria-labelledby="titulo-recientes">
             <h2 id="titulo-recientes">Guardadas recientemente</h2>
             <div data-recent></div>
+          </section>
+
+          <section class="detail-section recommendations" aria-labelledby="titulo-recomendaciones">
+            <div class="recommendations__head">
+              <h2 id="titulo-recomendaciones">Recomendado para ti</h2>
+              <p class="muted" data-recommendations-lead></p>
+            </div>
+            <div data-recommendations></div>
           </section>
         </div>
       </section>

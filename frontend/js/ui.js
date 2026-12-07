@@ -60,6 +60,43 @@ function coverInitials(game, className) {
   return h('span', { class: `${className} cover--initials`, style: `--cover: ${color}`, 'aria-hidden': 'true' }, initials)
 }
 
+/**
+ * Imagen de una página de la wiki (por ejemplo, el sprite de un objeto). Los sprites pequeños se
+ * amplían sin suavizado para que no se vean borrosos. Si la página no tiene imagen, o no carga,
+ * se usa la portada del juego.
+ */
+export function pageThumb({ imageUrl, gameName, gameCoverUrl }, className = 'thumb') {
+  const fallback = () => gameCover({ name: gameName, coverUrl: gameCoverUrl }, `cover ${className}`)
+  if (!imageUrl) return fallback()
+  const frame = h('span', { class: `${className} thumb--page`, 'aria-hidden': 'true' })
+  frame.append(h('img', {
+    src: imageUrl,
+    alt: '',
+    loading: 'lazy',
+    decoding: 'async',
+    referrerpolicy: 'no-referrer',
+    onLoad: (event) => {
+      if (event.currentTarget.naturalWidth <= 96) frame.classList.add('thumb--pixel')
+    },
+    onError: () => frame.replaceWith(fallback()),
+  }))
+  return frame
+}
+
+const relativeFormat = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
+const RELATIVE_STEPS = [['minute', 60], ['hour', 24], ['day', 7], ['week', 4.35], ['month', 12], ['year', Infinity]]
+
+/** «hace 5 minutos», «ayer», «hace 2 semanas»… */
+export function timeAgo(value) {
+  let amount = (new Date(value) - Date.now()) / 60000
+  if (Math.abs(amount) < 1) return 'hace un momento'
+  for (const [unit, size] of RELATIVE_STEPS) {
+    if (Math.abs(amount) < size) return relativeFormat.format(Math.round(amount), unit)
+    amount /= size
+  }
+  return formatDate(value)
+}
+
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' })
 
 export function formatDate(value) {

@@ -25,7 +25,7 @@ public class WikiService {
 
     public static final int DEFAULT_RESULTS_PER_WIKI = 6;
     public static final int MAX_RESULTS_PER_WIKI = 20;
-    private static final int MAX_WIKIS_PER_SEARCH = 10;
+    private static final int MAX_WIKIS_PER_SEARCH = 30;
     private static final Duration CACHE_TTL = Duration.ofHours(12);
 
     private final WikiSourceRepository sources;

@@ -110,16 +110,25 @@ public class WikiService {
         CachedPage saved = tx.execute(status -> {
             CachedPage page = cache.findBySourceIdAndTitle(sourceId, normalized)
                     .orElseGet(() -> new CachedPage(source, normalized));
-            page.update(parsed.title(), displayTitle.isBlank() ? parsed.title() : displayTitle, html);
+            page.update(parsed.title(), displayTitle.isBlank() ? parsed.title() : displayTitle, html,
+                    sanitizer.mainImage(html));
             return cache.save(page);
         });
         return response(source, saved);
     }
 
+    /** Imagen principal de una página que ya se consultó antes, sin llamar a la wiki. */
+    public String cachedImage(Long sourceId, String title) {
+        String normalized = title.trim().replace('_', ' ');
+        return tx.execute(status -> cache.findBySourceIdAndTitle(sourceId, normalized)
+                .map(CachedPage::getImageUrl)
+                .orElse(null));
+    }
+
     private PageResponse response(WikiSource source, CachedPage page) {
         return new PageResponse(source.getId(), source.getSiteName(), source.getHost(), source.getStatus(),
                 source.getLicense(), source.getGame().getId(), source.getGame().getName(),
-                page.getResolvedTitle(), page.getDisplayTitle(), page.getHtml(),
+                page.getResolvedTitle(), page.getDisplayTitle(), page.getHtml(), page.getImageUrl(),
                 source.pageUrl(page.getResolvedTitle()), page.getFetchedAt());
     }
 }

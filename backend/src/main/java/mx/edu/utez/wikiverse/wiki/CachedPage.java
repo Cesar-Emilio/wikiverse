@@ -42,6 +42,10 @@ public class CachedPage {
     @Column(nullable = false)
     private String html;
 
+    /** Imagen principal de la página (la del cuadro de información, si tiene). */
+    @Column(name = "image_url", length = 1000)
+    private String imageUrl;
+
     @Column(name = "fetched_at", nullable = false)
     private Instant fetchedAt;
 
@@ -53,11 +57,16 @@ public class CachedPage {
         this.title = title;
     }
 
-    public void update(String resolvedTitle, String displayTitle, String html) {
+    public void update(String resolvedTitle, String displayTitle, String html, String imageUrl) {
         this.resolvedTitle = resolvedTitle;
         this.displayTitle = displayTitle;
         this.html = html;
+        this.imageUrl = imageUrl;
         this.fetchedAt = Instant.now();
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
     }
 
     public String getResolvedTitle() {

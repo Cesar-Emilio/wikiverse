@@ -27,6 +27,11 @@ public class WikiHtmlSanitizer {
             // Contenido que la wiki oculta: al quitar los estilos quedaría visible
             "[hidden]", "[style~=(?i)display\\s*:\\s*none]", ".history-json");
 
+    private static final String INFOBOX_IMAGES = String.join(", ",
+            ".infobox img", ".portable-infobox img", ".infobox-image img", "table.infobox img", "aside img");
+    private static final int MIN_INFOBOX_IMAGE = 48;
+    private static final int MIN_PAGE_IMAGE = 64;
+
     private static final Safelist SAFELIST = Safelist.relaxed()
             .addTags("figure", "figcaption", "abbr", "small", "big", "mark", "dl", "dt", "dd", "hr")
             .addAttributes(":all", "class", "id", "title")
@@ -72,6 +77,42 @@ public class WikiHtmlSanitizer {
 
         Document.OutputSettings output = new Document.OutputSettings().prettyPrint(false);
         return Jsoup.clean(doc.body().html(), server, SAFELIST, output);
+    }
+
+    /**
+     * Imagen que representa la página: la primera del cuadro de información o, si no hay,
+     * la primera de al menos 64 px. Se descartan iconos y letras decorativas pequeñas.
+     */
+    public String mainImage(String sanitizedHtml) {
+        Document doc = Jsoup.parseBodyFragment(sanitizedHtml);
+        for (Element img : doc.select(INFOBOX_IMAGES)) {
+            if (size(img, "width") >= MIN_INFOBOX_IMAGE && size(img, "height") >= MIN_INFOBOX_IMAGE) {
+                return httpsOrNull(img.attr("src"));
+            }
+        }
+        for (Element img : doc.select("img")) {
+            if (size(img, "width") >= MIN_PAGE_IMAGE && size(img, "height") >= MIN_PAGE_IMAGE) {
+                return httpsOrNull(img.attr("src"));
+            }
+        }
+        return null;
+    }
+
+    /** Tamaño declarado en el atributo; si no lo tiene se considera suficiente. */
+    private static int size(Element img, String attribute) {
+        String value = img.attr(attribute).trim();
+        if (value.isEmpty()) {
+            return Integer.MAX_VALUE;
+        }
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
+    private static String httpsOrNull(String src) {
+        return src.startsWith("https://") && src.length() <= 1000 ? src : null;
     }
 
     /** Texto plano de un fragmento HTML (por ejemplo, el resumen de un resultado de búsqueda). */

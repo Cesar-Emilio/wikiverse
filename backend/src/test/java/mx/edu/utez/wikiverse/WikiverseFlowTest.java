@@ -103,7 +103,19 @@ class WikiverseFlowTest {
                 .andExpect(jsonPath("$.html", not(containsString("onclick"))))
                 .andExpect(jsonPath("$.html", containsString("/lector.html?fuente=" + sourceId + "&amp;titulo=Espada+de+diamante")))
                 .andExpect(jsonPath("$.html", containsString("https://prueba.wiki.test/images/dragon.png")))
-                .andExpect(jsonPath("$.originalUrl").value("https://prueba.wiki.test/wiki/Drag%C3%B3n"));
+                .andExpect(jsonPath("$.originalUrl").value("https://prueba.wiki.test/wiki/Drag%C3%B3n"))
+                .andExpect(jsonPath("$.imageUrl").value("https://prueba.wiki.test/images/dragon.png"));
+
+        // El historial guarda la imagen de la página y el juego al que pertenece
+        send(post("/api/me/history"), player, "{\"sourceId\":%d,\"title\":\"Dragón\"}".formatted(sourceId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imageUrl").value("https://prueba.wiki.test/images/dragon.png"))
+                .andExpect(jsonPath("$.gameName").value("Juego " + suffix));
+        send(post("/api/me/history"), player, "{\"sourceId\":%d,\"title\":\"Dragón\"}".formatted(sourceId))
+                .andExpect(status().isOk());
+        send(get("/api/me/history"), player, null)
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].displayTitle").value("Dragón"));
 
         long savedId = id(send(post("/api/me/saved"), player, "{\"sourceId\":%d,\"title\":\"Dragón\"}".formatted(sourceId))
                 .andExpect(status().isCreated()));
@@ -151,6 +163,19 @@ class WikiverseFlowTest {
                 .andExpect(jsonPath("$.guides[0].title").value("Ruta al jefe"))
                 .andExpect(jsonPath("$.checklists[0].doneCount").value(1))
                 .andExpect(jsonPath("$.featured[0].pageTitle").value("Dragón"));
+
+        // Recomendaciones: lo destacado que aún no ha leído y las guías de los juegos que sigue
+        send(post("/api/curator/featured"), curator, """
+                {"gameId":%d,"sourceId":%d,"pageTitle":"Espada de diamante","note":"Para empezar"}
+                """.formatted(gameId, sourceId)).andExpect(status().isCreated());
+        send(get("/api/me/recommendations"), player, null)
+                .andExpect(jsonPath("$.personalized").value(true))
+                .andExpect(jsonPath("$.pages.length()").value(1))
+                .andExpect(jsonPath("$.pages[0].title").value("Espada de diamante"))
+                .andExpect(jsonPath("$.content[?(@.kind == 'GUIA')].title").value("Ruta al jefe"));
+
+        send(delete("/api/me/history"), player, null).andExpect(status().isNoContent());
+        send(get("/api/me/history"), player, null).andExpect(jsonPath("$.length()").value(0));
 
         // Editar la checklist conserva el progreso de los elementos que siguen existiendo
         send(put("/api/curator/checklists/" + checklistId), curator, """

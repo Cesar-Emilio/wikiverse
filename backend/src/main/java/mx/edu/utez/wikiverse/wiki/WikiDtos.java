@@ -23,6 +23,6 @@ public final class WikiDtos {
 
     public record PageResponse(Long sourceId, String siteName, String host, WikiStatus status, String license,
                                Long gameId, String gameName, String title, String displayTitle,
-                               String html, String originalUrl, Instant fetchedAt) {
+                               String html, String imageUrl, String originalUrl, Instant fetchedAt) {
     }
 }

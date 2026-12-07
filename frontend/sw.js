@@ -1,34 +1,33 @@
 // Service worker de Wikiverse.
 // Cambia CACHE_VERSION cada vez que se modifiquen archivos del frontend para que
 // los dispositivos descarguen la versión nueva.
-const CACHE_VERSION = 'v1'
+const CACHE_VERSION = 'v2'
 const CACHE_NAME = `wikiverse-${CACHE_VERSION}`
+
+const PAGES = [
+  'index', 'login', 'registro', 'usuarios', '404',
+  'admin-juegos', 'admin-wikis', 'admin-catalogos',
+  'buscar', 'lector', 'juegos', 'juego', 'guardadas', 'guia', 'checklist',
+  'curaduria', 'editor-guia', 'editor-checklist',
+]
+
+const SCRIPTS = [
+  'config', 'api', 'session', 'dom', 'forms', 'app', 'shell', 'ui', 'dialog', 'follow', 'editor', 'offline-pages',
+]
 
 // Archivos que se guardan al instalar la app para que abra sin conexión
 const APP_SHELL = [
   '/',
-  '/index.html',
-  '/login.html',
-  '/registro.html',
-  '/usuarios.html',
-  '/404.html',
+  ...PAGES.map((page) => `/${page}.html`),
   '/manifest.webmanifest',
   '/favicon.ico',
   '/css/base.css',
   '/css/auth.css',
   '/css/shell.css',
   '/css/admin.css',
-  '/js/config.js',
-  '/js/api.js',
-  '/js/session.js',
-  '/js/dom.js',
-  '/js/forms.js',
-  '/js/app.js',
-  '/js/shell.js',
-  '/js/pages/login.js',
-  '/js/pages/registro.js',
-  '/js/pages/inicio.js',
-  '/js/pages/usuarios.js',
+  '/css/app.css',
+  ...SCRIPTS.map((script) => `/js/${script}.js`),
+  ...PAGES.filter((page) => page !== '404').map((page) => `/js/pages/${page === 'index' ? 'inicio' : page}.js`),
   '/assets/icons/logo.svg',
   '/assets/icons/offline.svg',
   '/assets/icons/pwa-192x192.png',

@@ -10,7 +10,7 @@ Las wikis de videojuegos están dispersas entre varias plataformas, muchas comun
 
 | Rol | Funciones |
 |---|---|
-| SuperAdmin | CRUD de catálogos: juegos, wikis/fuentes, plataformas, géneros y tipos de contenido; gestión de usuarios |
+| SuperAdmin | CRUD de catálogos: juegos, wikis (fuentes), plataformas y géneros; asignación de curadores; gestión de usuarios |
 | Curador | Páginas destacadas, guías que agrupan varias páginas y checklists de coleccionables de los juegos asignados |
 | Jugador | Búsqueda en varias wikis, páginas guardadas para leer sin conexión, seguimiento de juegos y progreso en checklists |
 
@@ -28,6 +28,10 @@ wikiverse/
 ├── backend/    API REST en Spring Boot
 └── frontend/   PWA en HTML, CSS y JavaScript
 ```
+
+## Datos de ejemplo
+
+Con la variable `DEMO_DATA=true`, el backend carga al arrancar (solo si aún no hay juegos) cinco juegos con wikis reales: Minecraft, Terraria, Pokémon, The Legend of Zelda y The Binding of Isaac. Cada uno trae su wiki vigente y, cuando existe, la copia de Fandom marcada como sin mantenimiento.
 
 ## Flujo de ramas
 

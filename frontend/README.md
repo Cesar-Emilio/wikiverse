@@ -6,18 +6,31 @@ Sitio estático en HTML, CSS y JavaScript (módulos ES), sin frameworks ni paso 
 
 ```
 frontend/
-├── *.html              Una página por pantalla (login, registro, inicio, usuarios, 404)
+├── *.html              Una página por pantalla
 ├── css/                Estilos base y por sección
 ├── js/
 │   ├── config.js       URL del backend según el entorno
 │   ├── api.js          Cliente de la API con el token JWT
 │   ├── session.js      Sesión, roles y protección de páginas
 │   ├── app.js          Aviso sin conexión y registro del service worker
+│   ├── dialog.js       Ventanas modales de formulario y confirmación
+│   ├── offline-pages.js  Copias de las páginas guardadas en IndexedDB
 │   └── pages/          Lógica de cada página
 ├── assets/             Íconos y tipografías locales
 ├── manifest.webmanifest
 └── sw.js               Service worker (caché de la app para modo sin conexión)
 ```
+
+## Pantallas
+
+| Rol | Páginas |
+|---|---|
+| Todos | `login`, `registro`, `index` (inicio según el rol) |
+| SuperAdmin | `admin-juegos`, `admin-wikis`, `admin-catalogos` (plataformas y géneros), `usuarios` |
+| Jugador y Curador | `buscar`, `lector`, `juegos`, `juego`, `guardadas`, `guia`, `checklist` |
+| Curador | `curaduria`, `editor-guia`, `editor-checklist` |
+
+Las páginas guardadas se descargan en IndexedDB y el lector las muestra cuando no hay conexión. Al cerrar sesión se borran del dispositivo.
 
 ## Desarrollo local
 

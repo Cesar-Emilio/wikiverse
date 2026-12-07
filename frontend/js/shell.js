@@ -1,51 +1,140 @@
 import { $, h } from './dom.js'
+import { dropdown, icon } from './menu.js'
 import { logout, ROLE_LABELS } from './session.js'
 
 const READERS = ['JUGADOR', 'CURADOR']
+const HOME_PATHS = ['/', '/index.html']
 
+/**
+ * Navegación por rol. Un grupo con `items` se muestra como menú desplegable; el grupo se marca
+ * como actual cuando la página abierta es una de sus opciones (o está en `match`).
+ */
 const NAV = [
-  { href: '/', label: 'Inicio', match: ['/', '/index.html'] },
-  { href: '/buscar.html', label: 'Buscar', match: ['/buscar.html', '/lector.html'], roles: READERS },
   {
-    href: '/juegos.html', label: 'Juegos', match: ['/juegos.html', '/juego.html', '/guia.html', '/checklist.html'], roles: READERS,
+    label: 'Inicio',
+    href: '/',
+    roles: READERS,
+    match: [...HOME_PATHS, '/buscar.html', '/lector.html'],
+    items: [
+      { href: '/juegos.html', label: 'Juegos', match: ['/juegos.html', '/juego.html', '/guia.html', '/checklist.html'] },
+      { href: '/guardadas.html', label: 'Guardadas', match: ['/guardadas.html'] },
+      { href: '/historial.html', label: 'Historial', match: ['/historial.html'] },
+    ],
   },
-  { href: '/guardadas.html', label: 'Guardadas', match: ['/guardadas.html'], roles: READERS },
+  { label: 'Inicio', href: '/', roles: ['SUPERADMIN'], match: HOME_PATHS },
   {
-    href: '/curaduria.html', label: 'Curaduría', match: ['/curaduria.html', '/editor-guia.html', '/editor-checklist.html'], roles: ['CURADOR'],
+    label: 'Administración',
+    roles: ['SUPERADMIN'],
+    items: [
+      { href: '/admin-juegos.html', label: 'Juegos', match: ['/admin-juegos.html'] },
+      { href: '/admin-wikis.html', label: 'Wikis', match: ['/admin-wikis.html'] },
+      { href: '/admin-catalogos.html', label: 'Plataformas y géneros', match: ['/admin-catalogos.html'] },
+      { href: '/usuarios.html', label: 'Usuarios', match: ['/usuarios.html'] },
+    ],
   },
-  { href: '/admin-juegos.html', label: 'Juegos', match: ['/admin-juegos.html'], roles: ['SUPERADMIN'] },
-  { href: '/admin-wikis.html', label: 'Wikis', match: ['/admin-wikis.html'], roles: ['SUPERADMIN'] },
-  { href: '/admin-catalogos.html', label: 'Plataformas y géneros', match: ['/admin-catalogos.html'], roles: ['SUPERADMIN'] },
-  { href: '/usuarios.html', label: 'Usuarios', match: ['/usuarios.html'], roles: ['SUPERADMIN'] },
+  { label: 'Foro', href: '/foro.html', match: ['/foro.html'] },
+  {
+    label: 'Curaduría', href: '/curaduria.html', roles: ['CURADOR'], match: ['/curaduria.html', '/editor-guia.html', '/editor-checklist.html'],
+  },
 ]
 
 export function roleBadge(role) {
   return h('span', { class: `role-badge role-badge--${role.toLowerCase()}` }, ROLE_LABELS[role])
 }
 
-/** Dibuja la barra superior con la navegación que corresponde al rol del usuario. */
+const here = (paths = []) => paths.includes(location.pathname)
+
+function navGroup(group) {
+  const current = here(group.match) || group.items.some((item) => here(item.match))
+  const options = group.items.map((item) => h('a', {
+    class: 'dropdown__item', href: item.href, 'aria-current': here(item.match) ? 'page' : null,
+  }, item.label))
+
+  // Con enlace propio (Inicio) el texto lleva a la página y la flecha abre el menú
+  if (group.href) {
+    const toggle = h('button', { type: 'button', class: 'nav-split__toggle', 'aria-label': `Más secciones de ${group.label}` },
+      icon('chevron', 16))
+    return h('div', { class: `nav-split${current ? ' is-current' : ''}` },
+      h('a', { class: 'nav-link', href: group.href, 'aria-current': here(HOME_PATHS) && group.href === '/' ? 'page' : null }, group.label),
+      dropdown({ trigger: toggle, items: options, label: group.label, className: 'dropdown--nav dropdown--hover' }))
+  }
+  const trigger = h('button', { type: 'button', class: `nav-link nav-link--menu${current ? ' is-current' : ''}` },
+    group.label, icon('chevron', 16))
+  return dropdown({ trigger, items: options, label: group.label, className: 'dropdown--nav dropdown--hover' })
+}
+
+function navLink(item) {
+  return h('a', { class: 'nav-link', href: item.href, 'aria-current': here(item.match) ? 'page' : null }, item.label)
+}
+
+/** Buscador global: lleva a la página de resultados con lo que se escribió. */
+function searchBox() {
+  const query = location.pathname === '/buscar.html' ? new URLSearchParams(location.search).get('q') ?? '' : ''
+  const input = h('input', {
+    class: 'topbar__search-input',
+    id: 'buscar-global',
+    name: 'q',
+    type: 'search',
+    minlength: 2,
+    maxlength: 100,
+    required: true,
+    autocomplete: 'off',
+    placeholder: 'Busca un objeto, jefe o mecánica',
+  })
+  input.value = query
+  return h('form', { class: 'topbar__search', role: 'search', action: '/buscar.html', 'data-topbar-search': true },
+    h('label', { class: 'visually-hidden', for: 'buscar-global' }, 'Buscar en las wikis'),
+    icon('search', 18),
+    input,
+    h('kbd', { class: 'topbar__search-key', title: 'Pulsa / para buscar' }, '/'),
+    h('button', { type: 'submit', class: 'visually-hidden' }, 'Buscar'))
+}
+
+function profileMenu(user) {
+  const reader = READERS.includes(user.role)
+  const trigger = h('button', { type: 'button', class: 'avatar-button', 'aria-label': `Tu perfil: ${user.username}` },
+    icon('user', 22))
+  const items = [
+    h('div', { class: 'profile-card', role: 'presentation' },
+      h('span', { class: 'profile-card__avatar', 'aria-hidden': 'true' }, icon('user', 26)),
+      h('span', { class: 'profile-card__text' },
+        h('strong', {}, user.username),
+        user.email && h('span', { class: 'muted' }, user.email),
+        roleBadge(user.role))),
+    reader && h('a', { class: 'dropdown__item', href: '/historial.html' }, icon('clock', 18), 'Historial'),
+    reader && h('a', { class: 'dropdown__item', href: '/guardadas.html' }, icon('star', 18), 'Guardadas'),
+    reader && h('a', { class: 'dropdown__item', href: '/juegos.html' }, icon('grid', 18), 'Mis juegos'),
+    h('hr', { class: 'dropdown__divider' }),
+    h('button', { type: 'button', class: 'dropdown__item dropdown__item--danger', onClick: logout }, icon('logout', 18), 'Cerrar sesión'),
+  ]
+  return dropdown({ trigger, items, label: 'Perfil', className: 'dropdown--profile', align: 'end' })
+}
+
+/** Dibuja la barra superior: navegación del rol, buscador y menú del perfil. */
 export function renderTopbar(user) {
-  const links = NAV
-    .filter((item) => !item.roles || item.roles.includes(user.role))
-    .map((item) => h('a', {
-      href: item.href,
-      'aria-current': item.match.includes(location.pathname) ? 'page' : null,
-    }, item.label))
+  const groups = NAV.filter((item) => !item.roles || item.roles.includes(user.role))
+  const reader = READERS.includes(user.role)
 
   $('[data-topbar]').replaceChildren(
     h('a', { href: '/', class: 'topbar__brand', 'aria-label': 'Wikiverse, inicio' },
       h('span', { class: 'logo' },
         h('img', { src: '/assets/icons/logo.svg', alt: '', width: 32, height: 32 }),
         h('span', { class: 'logo__name' }, 'Wikiverse'))),
-    h('nav', { class: 'topbar__nav', 'aria-label': 'Principal' }, links),
-    h('div', { class: 'topbar__user' },
-      h('span', { class: 'topbar__name' }, user.username),
-      roleBadge(user.role),
-      h('button', {
-        type: 'button',
-        class: 'button button--quiet',
-        'aria-label': `Cerrar sesión de ${user.username} (${ROLE_LABELS[user.role]})`,
-        onClick: logout,
-      }, 'Cerrar sesión')),
+    h('nav', { class: 'topbar__nav', 'aria-label': 'Principal' },
+      groups.map((group) => (group.items ? navGroup(group) : navLink(group)))),
+    reader && searchBox(),
+    h('div', { class: 'topbar__user' }, profileMenu(user)),
   )
 }
+
+// «/» enfoca el buscador desde cualquier página, salvo mientras se escribe en otro campo
+document.addEventListener('keydown', (event) => {
+  if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
+  if (event.target.closest('input, textarea, select, [contenteditable="true"]')) return
+  const input = $('#buscar-global')
+  if (input) {
+    event.preventDefault()
+    input.focus()
+    input.select()
+  }
+})

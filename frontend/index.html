@@ -53,12 +53,6 @@
         </ul>
 
         <div class="home" data-for-role="CURADOR JUGADOR" hidden>
-          <form class="search-form" role="search" action="/buscar.html">
-            <label class="visually-hidden" for="q">Qué quieres buscar</label>
-            <input class="input search-form__input" id="q" name="q" type="search" minlength="2" maxlength="100" placeholder="Busca un objeto, jefe o mecánica" required />
-            <button type="submit" class="button button--primary" data-requires-online>Buscar</button>
-          </form>
-
           <a class="shortcut shortcut--wide" href="/curaduria.html" data-for-role="CURADOR" hidden>
             <span class="shortcut__title">Curaduría</span>
             <span class="shortcut__text">Prepara guías, checklists y páginas destacadas de tus juegos asignados.</span>
@@ -67,7 +61,10 @@
           <section class="detail-section" aria-labelledby="titulo-historial">
             <div class="section-head">
               <h2 id="titulo-historial">Visto recientemente</h2>
-              <button type="button" class="button button--small button--danger-quiet" data-clear-history data-requires-online hidden>Borrar historial</button>
+              <div class="section-head__actions">
+                <button type="button" class="button button--small button--danger-quiet" data-clear-history data-requires-online hidden>Borrar historial</button>
+                <a class="button button--small" href="/historial.html">Ver todo</a>
+              </div>
             </div>
             <p class="notice" role="status" aria-live="polite" data-history-status></p>
             <div data-history></div>

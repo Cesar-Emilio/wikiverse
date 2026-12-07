@@ -2,11 +2,12 @@ import '../app.js'
 import { api } from '../api.js'
 import { $, $$, h } from '../dom.js'
 import { followButton } from '../follow.js'
+import { clearHistory, historyCard } from '../history.js'
 import { listPages } from '../offline-pages.js'
 import { requireUser } from '../session.js'
 import { renderTopbar } from '../shell.js'
 import {
-  errorMessage, gameCover, pageThumb, readerHref, timeAgo,
+  errorMessage, gameCover, pageThumb, readerHref,
 } from '../ui.js'
 
 const INTRO = {
@@ -23,40 +24,18 @@ const historySlot = $('[data-history]')
 const historyStatus = $('[data-history-status]')
 const clearButton = $('[data-clear-history]')
 
-function historyCard(item) {
-  const card = h('li', { class: 'history-card' },
-    h('a', { class: 'history-card__link', href: readerHref(item.sourceId, item.title) },
-      pageThumb(item, 'thumb history-card__thumb'),
-      h('span', { class: 'history-card__body' },
-        h('span', { class: 'history-card__title' }, item.displayTitle),
-        h('span', { class: 'history-card__game' }, item.gameName),
-        h('span', { class: 'history-card__time' }, timeAgo(item.viewedAt)))),
-    h('button', {
-      type: 'button',
-      class: 'history-card__remove',
-      'aria-label': `Quitar ${item.displayTitle} del historial`,
-      title: 'Quitar del historial',
-      'data-requires-online': true,
-      onClick: async (event) => {
-        event.currentTarget.disabled = true
-        try {
-          await api(`/api/me/history/${item.id}`, { method: 'DELETE' })
-          card.remove()
-          historyStatus.textContent = `Se quitó «${item.displayTitle}» del historial.`
-          if (!historySlot.querySelector('.history-card')) renderHistory([])
-        } catch (error) {
-          historyStatus.textContent = errorMessage(error, 'No se pudo quitar.')
-          event.currentTarget.disabled = false
-        }
-      },
-    }, '✕'))
-  return card
+const cardOptions = {
+  onRemoved: (item) => {
+    historyStatus.textContent = `Se quitó «${item.displayTitle}» del historial.`
+    if (!historySlot.querySelector('.history-card')) renderHistory([])
+  },
+  onError: (message) => { historyStatus.textContent = message },
 }
 
 function renderHistory(items) {
   clearButton.hidden = !items.length
   historySlot.replaceChildren(items.length
-    ? h('ul', { class: 'history-row' }, items.map(historyCard))
+    ? h('ul', { class: 'history-row' }, items.map((item) => historyCard(item, cardOptions)))
     : muted('Aquí aparecerán las páginas que abras, con su imagen y el juego al que pertenecen.'))
 }
 
@@ -71,7 +50,7 @@ async function loadHistory() {
 clearButton.addEventListener('click', async () => {
   clearButton.disabled = true
   try {
-    await api('/api/me/history', { method: 'DELETE' })
+    await clearHistory()
     renderHistory([])
     historyStatus.textContent = 'Se borró tu historial.'
   } catch (error) {

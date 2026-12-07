@@ -1,18 +1,18 @@
 // Service worker de Wikiverse.
 // Cambia CACHE_VERSION cada vez que se modifiquen archivos del frontend para que
 // los dispositivos descarguen la versión nueva.
-const CACHE_VERSION = 'v4'
+const CACHE_VERSION = 'v5'
 const CACHE_NAME = `wikiverse-${CACHE_VERSION}`
 
 const PAGES = [
   'index', 'login', 'registro', 'usuarios', '404',
   'admin-juegos', 'admin-wikis', 'admin-catalogos',
   'buscar', 'lector', 'juegos', 'juego', 'guardadas', 'guia', 'checklist',
-  'curaduria', 'editor-guia', 'editor-checklist',
+  'curaduria', 'editor-guia', 'editor-checklist', 'historial', 'foro',
 ]
 
 const SCRIPTS = [
-  'config', 'api', 'session', 'dom', 'forms', 'app', 'shell', 'ui', 'dialog', 'follow', 'editor', 'offline-pages',
+  'config', 'api', 'session', 'dom', 'forms', 'app', 'shell', 'menu', 'history', 'ui', 'dialog', 'follow', 'editor', 'offline-pages',
 ]
 
 // Archivos que se guardan al instalar la app para que abra sin conexión

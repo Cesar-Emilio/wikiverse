@@ -14,6 +14,12 @@ public interface MediaWikiClient {
 
     ParsedPage parse(String apiUrl, String title);
 
+    /**
+     * Imagen principal de las páginas que mejor coinciden con la búsqueda (miniatura https).
+     * Devuelve una lista vacía si la wiki no tiene la extensión PageImages.
+     */
+    List<String> pageImages(String apiUrl, String query, int limit);
+
     record SiteInfo(String siteName, String serverUrl, String articlePath, String language) {
     }
 

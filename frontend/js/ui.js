@@ -36,13 +36,23 @@ export function emptyState(title, text, action = null) {
 
 const COVER_COLORS = ['#3446d4', '#2f8f5b', '#c4314b', '#9a6a06', '#6b3fb3', '#1d7f8c']
 
-/** Portada del juego, o sus iniciales sobre un color fijo si no tiene imagen. */
+/**
+ * Portada del juego. La imagen se muestra completa sobre una versión desenfocada de sí misma,
+ * así se ven bien tanto los logotipos como las carátulas. Sin imagen, o si no carga, se usan
+ * las iniciales del juego sobre un color fijo.
+ */
 export function gameCover(game, className = 'cover') {
-  if (game.coverUrl) {
-    return h('img', {
-      class: className, src: game.coverUrl, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer',
-    })
-  }
+  if (!game.coverUrl) return coverInitials(game, className)
+  const image = (imageClass, extra = {}) => h('img', {
+    class: imageClass, src: game.coverUrl, alt: '', loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer', ...extra,
+  })
+  const frame = h('span', { class: `${className} cover--image`, 'aria-hidden': 'true' },
+    image('cover__backdrop'),
+    image('cover__art', { onError: () => frame.replaceWith(coverInitials(game, className)) }))
+  return frame
+}
+
+function coverInitials(game, className) {
   const initials = game.name.split(/\s+/).filter((word) => /^[\p{L}\p{N}]/u.test(word))
     .slice(0, 2).map((word) => word[0].toUpperCase()).join('')
   const hash = [...game.name].reduce((acc, char) => (acc * 31 + char.codePointAt(0)) >>> 0, 7)

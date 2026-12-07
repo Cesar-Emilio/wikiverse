@@ -15,16 +15,80 @@ let filter = ''
 
 const names = (items) => items.map((item) => item.name).join(', ') || '—'
 
+const HTTPS_URL = /^https:\/\/\S+$/
+
+/** Campo de portada con vista previa e imágenes sugeridas desde las wikis del juego. */
+function coverPicker(game) {
+  const coverField = field({
+    name: 'coverUrl', label: 'Portada (opcional)', type: 'url', value: game?.coverUrl, placeholder: 'https://…', hint: 'Dirección https de una imagen.',
+  })
+  const input = coverField.querySelector('input')
+  const preview = h('div', { class: 'cover-picker__preview' })
+  const paint = () => {
+    const url = input.value.trim()
+    preview.replaceChildren(gameCover({ name: game?.name ?? 'Juego', coverUrl: HTTPS_URL.test(url) ? url : null }, 'cover cover-picker__cover'))
+  }
+  input.addEventListener('input', paint)
+  paint()
+
+  if (!game?.sourceCount) {
+    return h('div', { class: 'cover-picker' }, preview, h('div', { class: 'cover-picker__body' }, coverField,
+      h('p', { class: 'field__hint' }, game
+        ? 'Conecta sus wikis para elegir una imagen de ellas.'
+        : 'Cuando registres el juego y conectes sus wikis podrás elegir una imagen de ellas.')))
+  }
+
+  const status = h('p', { class: 'field__hint', role: 'status' })
+  const options = h('div', { class: 'cover-picker__options', role: 'group', 'aria-label': 'Imágenes sugeridas' })
+
+  function choose(url, button) {
+    input.value = url
+    paint()
+    options.querySelectorAll('.cover-option').forEach((option) => option.setAttribute('aria-pressed', String(option === button)))
+  }
+
+  const search = h('button', {
+    type: 'button',
+    class: 'button button--small',
+    'data-requires-online': true,
+    onClick: async () => {
+      search.disabled = true
+      status.textContent = 'Buscando en sus wikis…'
+      try {
+        const urls = await api(`/api/admin/games/${game.id}/cover-suggestions`)
+        status.textContent = urls.length ? 'Elige una imagen:' : 'No se encontraron imágenes en sus wikis.'
+        options.replaceChildren(...urls.map((url, index) => {
+          const option = h('button', {
+            type: 'button',
+            class: 'cover-option',
+            'aria-label': `Usar la imagen ${index + 1}`,
+            'aria-pressed': String(url === input.value.trim()),
+            onClick: () => choose(url, option),
+          }, h('img', {
+            src: url, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onError: () => option.remove(),
+          }))
+          return option
+        }))
+      } catch (error) {
+        status.textContent = errorMessage(error, 'No se pudieron buscar imágenes.')
+      } finally {
+        search.disabled = !navigator.onLine
+      }
+    },
+  }, 'Buscar imágenes en sus wikis')
+
+  return h('div', { class: 'cover-picker' }, preview,
+    h('div', { class: 'cover-picker__body' }, coverField, h('div', {}, search), status, options))
+}
+
 function gameForm(game) {
   return [
-    field({ name: 'name', label: 'Nombre', value: game?.name, maxlength: 80, required: true }),
     h('div', { class: 'form-row' },
+      field({ name: 'name', label: 'Nombre', value: game?.name, maxlength: 80, required: true }),
       field({
         name: 'releaseYear', label: 'Año de lanzamiento', type: 'number', value: game?.releaseYear, min: 1970, max: 2100, inputmode: 'numeric',
-      }),
-      field({
-        name: 'coverUrl', label: 'Portada (opcional)', type: 'url', value: game?.coverUrl, hint: 'Dirección https de una imagen.', placeholder: 'https://…',
       })),
+    coverPicker(game),
     field({
       name: 'description', label: 'Descripción', as: 'textarea', value: game?.description, maxlength: 500, rows: 3,
     }),

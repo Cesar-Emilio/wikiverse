@@ -10,6 +10,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -72,6 +73,25 @@ public class HttpMediaWikiClient implements MediaWikiClient {
         return new ParsedPage(parse.title(), parse.displaytitle(), parse.text());
     }
 
+    @Override
+    public List<String> pageImages(String apiUrl, String query, int limit) {
+        PageImagesResponse response = get(apiUrl, Map.of(
+                "action", "query", "generator", "search", "gsrsearch", query, "gsrlimit", String.valueOf(limit),
+                "prop", "pageimages", "piprop", "thumbnail", "pithumbsize", "640", "redirects", "1"),
+                PageImagesResponse.class);
+        if (response == null || response.query() == null || response.query().pages() == null) {
+            return List.of();
+        }
+        // El generador no respeta el orden de relevancia: viene en el campo index
+        return response.query().pages().stream()
+                .filter(page -> page.thumbnail() != null && page.thumbnail().source() != null)
+                .sorted(Comparator.comparingInt(PageImagesResponse.Page::index))
+                .map(page -> page.thumbnail().source())
+                .map(source -> source.startsWith("//") ? "https:" + source : source)
+                .filter(source -> source.startsWith("https://"))
+                .toList();
+    }
+
     private <T> T get(String apiUrl, Map<String, String> params, Class<T> type) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(apiUrl);
         params.keySet().forEach(key -> builder.queryParam(key, "{" + key + "}"));
@@ -108,6 +128,21 @@ public class HttpMediaWikiClient implements MediaWikiClient {
 
         @JsonIgnoreProperties(ignoreUnknown = true)
         public record Item(String title, String snippet) {
+        }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record PageImagesResponse(Query query) {
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public record Query(List<Page> pages) {
+        }
+
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public record Page(String title, int index, Thumbnail thumbnail) {
+        }
+
+        @JsonIgnoreProperties(ignoreUnknown = true)
+        public record Thumbnail(String source) {
         }
     }
 

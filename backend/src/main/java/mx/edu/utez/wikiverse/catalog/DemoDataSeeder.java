@@ -22,6 +22,14 @@ public class DemoDataSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);
 
+    /** Portadas tomadas de las wikis de cada juego y de su página en Steam. */
+    private static final Map<String, String> COVERS = Map.of(
+            "Minecraft", "https://static.wikia.nocookie.net/minecraft_es_gamepedia/images/c/cc/Minecraft_Java_%26_Bedrock_2024_key_art.jpg/revision/latest/scale-to-width-down/640?cb=20250228231939",
+            "Terraria", "https://cdn.cloudflare.steamstatic.com/steam/apps/105600/header.jpg",
+            "Pokémon", "https://images.wikidexcdn.net/mwuploads/wikidex/4/4d/latest/20260209133323/Logo_de_Pok%C3%A9mon.svg",
+            "The Legend of Zelda", "https://static.wikia.nocookie.net/zelda_gamepedia_en/images/6/60/TLoZ_English_Logo.png/revision/latest/scale-to-width-down/640?cb=20170127011154",
+            "The Binding of Isaac", "https://cdn.cloudflare.steamstatic.com/steam/apps/250900/header.jpg");
+
     private final boolean enabled;
     private final GameRepository games;
     private final PlatformRepository platforms;
@@ -97,6 +105,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         game.setName(name);
         game.setReleaseYear(year);
         game.setDescription(description);
+        game.setCoverUrl(COVERS.get(name));
         genreNames.forEach(g -> game.getGenres().add(genreByName.get(g)));
         platformNames.forEach(p -> game.getPlatforms().add(platformByName.get(p)));
         return games.save(game);

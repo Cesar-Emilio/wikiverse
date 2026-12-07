@@ -2,7 +2,7 @@ import { $, h } from '/js/core/dom.js'
 import { dropdown, icon } from '/js/shell/menu.js'
 import { logout, ROLE_LABELS } from '/js/core/session.js'
 
-const READERS = ['JUGADOR', 'CURADOR']
+const READERS = ['JUGADOR', 'CURADOR', 'MODERADOR']
 const HOME_PATHS = ['/', '/index.html']
 
 /**
@@ -30,12 +30,14 @@ const NAV = [
       { href: '/pages/admin/wikis.html', label: 'Wikis', match: ['/pages/admin/wikis.html'] },
       { href: '/pages/admin/catalogos.html', label: 'Plataformas y géneros', match: ['/pages/admin/catalogos.html'] },
       { href: '/pages/admin/usuarios.html', label: 'Usuarios', match: ['/pages/admin/usuarios.html'] },
+      { href: '/pages/moderacion/moderacion.html', label: 'Moderación del foro', match: ['/pages/moderacion/moderacion.html'] },
     ],
   },
   { label: 'Foro', href: '/pages/foro/foro.html', match: ['/pages/foro/foro.html'] },
   {
     label: 'Curaduría', href: '/pages/curaduria/curaduria.html', roles: ['CURADOR'], match: ['/pages/curaduria/curaduria.html', '/pages/curaduria/editor-guia.html', '/pages/curaduria/editor-checklist.html'],
   },
+  { label: 'Moderación', href: '/pages/moderacion/moderacion.html', roles: ['MODERADOR'], match: ['/pages/moderacion/moderacion.html'] },
 ]
 
 export function roleBadge(role) {

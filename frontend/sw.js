@@ -1,7 +1,7 @@
 // Service worker de Wikiverse.
 // Cambia CACHE_VERSION cada vez que se modifiquen archivos del frontend para que
 // los dispositivos descarguen la versión nueva.
-const CACHE_VERSION = 'v12'
+const CACHE_VERSION = 'v13'
 const CACHE_NAME = `wikiverse-${CACHE_VERSION}`
 // Imágenes de otros sitios (portadas, imágenes de las wikis). No dependen de la versión de la app.
 const IMAGE_CACHE = 'wikiverse-images'
@@ -18,6 +18,7 @@ const AREAS = {
   foro: ['foro'],
   curaduria: ['curaduria', 'editor-guia', 'editor-checklist'],
   admin: ['juegos', 'wikis', 'catalogos', 'usuarios'],
+  moderacion: ['moderacion'],
 }
 const PAGES = Object.entries(AREAS).flatMap(([area, pages]) => pages.map((page) => `${area}/${page}`))
 
@@ -25,7 +26,7 @@ const PAGES = Object.entries(AREAS).flatMap(([area, pages]) => pages.map((page) 
 const MODULES = {
   core: ['config', 'api', 'session', 'dom', 'forms', 'ui', 'dialog'],
   shell: ['shell', 'menu', 'app'],
-  features: ['offline-pages', 'history', 'follow', 'editor'],
+  features: ['offline-pages', 'history', 'follow', 'editor', 'moderation'],
 }
 
 // Archivos que se guardan al instalar la app para que abra sin conexión

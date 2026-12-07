@@ -2132,6 +2132,21 @@
   background: var(--surface);
 }
 
+/* Quien está suspendido ve el motivo en lugar de poder escribir */
+.ban-notice {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--ruby);
+  border-radius: var(--radius);
+  background: #fbe9ec;
+  color: #7d1426;
+}
+
+.reply--blocked {
+  padding-bottom: 0.25rem;
+}
+
 .reply textarea {
   width: 100%;
   min-height: 4.5rem;

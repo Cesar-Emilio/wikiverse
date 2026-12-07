@@ -13,6 +13,7 @@ import {
 const INTRO = {
   SUPERADMIN: 'Administras los catálogos de Wikiverse y las cuentas de los usuarios.',
   CURADOR: 'Preparas guías, checklists y páginas destacadas para los juegos que tienes asignados.',
+  MODERADOR: 'Cuidas que el foro sea un buen lugar: borras lo que no respeta las reglas y suspendes a quien abusa.',
   JUGADOR: 'Busca en las wikis de tus juegos, guarda páginas para leerlas sin conexión y lleva tu progreso.',
 }
 

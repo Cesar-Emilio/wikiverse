@@ -16,11 +16,12 @@ frontend/
 │   ├── juegos/           juegos, juego, guia, checklist
 │   ├── foro/             foro
 │   ├── curaduria/        curaduria, editor-guia, editor-checklist
+│   ├── moderacion/       moderacion (suspensiones del foro)
 │   └── admin/            juegos, wikis, catalogos, usuarios
 ├── js/
 │   ├── core/             config, api (cliente con JWT), session (roles), dom, forms, ui, dialog
 │   ├── shell/            app (aviso sin conexión y service worker), shell (barra superior), menu
-│   ├── features/         offline-pages (guardadas en IndexedDB), history, follow, editor
+│   ├── features/         offline-pages (guardadas en IndexedDB), history, follow, editor, moderation
 │   └── pages/            Script de cada página, en las mismas áreas que pages/
 ├── css/                  Estilos base y por sección
 └── assets/               Íconos, tipografías y capturas de la PWA
@@ -34,8 +35,9 @@ Los módulos se importan con rutas absolutas (`/js/core/api.js`), así que el si
 |---|---|
 | Todos | `auth/login`, `auth/registro`, `index` (inicio según el rol), `foro/foro` |
 | SuperAdmin | `admin/juegos`, `admin/wikis`, `admin/catalogos` (plataformas y géneros), `admin/usuarios` |
-| Jugador y Curador | `lectura/*` y `juegos/*` |
+| Jugador, Curador y Moderador | `lectura/*` y `juegos/*` |
 | Curador | `curaduria/*` |
+| Moderador y SuperAdmin | `moderacion/moderacion`; en el foro pueden borrar cualquier tema o mensaje y suspender a su autor |
 
 Las páginas guardadas se descargan en IndexedDB, con sus imágenes en la caché del service worker, y el lector las muestra cuando no hay conexión. Al cerrar sesión se borran del dispositivo.
 

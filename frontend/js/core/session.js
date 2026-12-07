@@ -7,6 +7,7 @@ const EXPIRES_KEY = 'wikiverse.expiresAt'
 export const ROLE_LABELS = {
   SUPERADMIN: 'SuperAdmin',
   CURADOR: 'Curador',
+  MODERADOR: 'Moderador',
   JUGADOR: 'Jugador',
 }
 

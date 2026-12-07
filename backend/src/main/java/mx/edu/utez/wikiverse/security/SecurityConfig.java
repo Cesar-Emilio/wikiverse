@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll()
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
                         .requestMatchers("/api/admin/**").hasRole(Role.SUPERADMIN.name())
+                        .requestMatchers("/api/moderation/**").hasAnyRole(Role.MODERADOR.name(), Role.SUPERADMIN.name())
                         .requestMatchers("/api/curator/**").hasAnyRole(Role.CURADOR.name(), Role.SUPERADMIN.name())
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth

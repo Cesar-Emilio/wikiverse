@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c1e3a" />
+    <title>Moderación - Wikiverse</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/assets/icons/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon-180x180.png" />
+    <link rel="stylesheet" href="/css/base.css" />
+    <link rel="stylesheet" href="/css/shell.css" />
+    <link rel="stylesheet" href="/css/admin.css" />
+    <link rel="stylesheet" href="/css/app.css" />
+    <script type="module" src="/js/pages/moderacion/moderacion.js"></script>
+  </head>
+  <body data-guard="MODERADOR SUPERADMIN">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="topbar" data-topbar></header>
+    <div data-offline-banner></div>
+
+    <main id="contenido" class="shell__main">
+      <section class="page">
+        <h1>Moderación del foro</h1>
+        <p class="page__lead">Personas suspendidas del foro. También puedes suspender a alguien desde sus mensajes en el foro.</p>
+        <div class="toolbar">
+          <button type="button" class="button button--danger" data-ban data-requires-online>Suspender a un usuario</button>
+        </div>
+
+        <p class="alert" role="alert" data-alert hidden></p>
+        <p class="notice" role="status" aria-live="polite" data-notice></p>
+        <p class="muted" data-loading>Cargando suspensiones…</p>
+
+        <div class="table-wrap" data-table hidden>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Usuario</th>
+                <th scope="col">Motivo</th>
+                <th scope="col">Hasta</th>
+                <th scope="col">Suspendió</th>
+                <th scope="col"><span class="visually-hidden">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody data-rows></tbody>
+          </table>
+        </div>
+        <p class="muted" data-empty hidden>Nadie está suspendido.</p>
+      </section>
+    </main>
+  </body>
+</html>

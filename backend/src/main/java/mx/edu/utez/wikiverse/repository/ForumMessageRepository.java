@@ -24,6 +24,12 @@ public interface ForumMessageRepository extends JpaRepository<ForumMessage, Long
             """)
     Optional<ForumMessage> findWithThread(Long id);
 
+    @Query("""
+            select m from ForumMessage m join fetch m.thread
+            where m.author.id = :authorId order by m.id asc
+            """)
+    List<ForumMessage> findByAuthor(Long authorId);
+
     Optional<ForumMessage> findFirstByThreadIdOrderByCreatedAtAscIdAsc(Long threadId);
 
     Optional<ForumMessage> findFirstByThreadIdOrderByCreatedAtDescIdDesc(Long threadId);

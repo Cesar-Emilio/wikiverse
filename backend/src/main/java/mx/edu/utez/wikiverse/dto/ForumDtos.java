@@ -3,6 +3,7 @@ package mx.edu.utez.wikiverse.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import mx.edu.utez.wikiverse.dto.ModerationDtos.BanNotice;
 import mx.edu.utez.wikiverse.model.Role;
 
 import java.time.Instant;
@@ -26,8 +27,12 @@ public final class ForumDtos {
             @Size(max = 1000, message = "El mensaje no puede pasar de 1000 caracteres") String body) {
     }
 
-    /** Reglas del foro y temas vivos; {@code myThreads} dice cuántos temas tiene abiertos el usuario. */
+    /**
+     * Reglas del foro y temas vivos; {@code myThreads} dice cuántos temas tiene abiertos el usuario y
+     * {@code ban}, si está suspendido. {@code moderator} indica si modera todo el foro.
+     */
     public record ForumOverview(long lifetimeHours, int maxThreads, int maxThreadsPerUser, long myThreads,
+                                BanNotice ban, boolean moderator,
                                 List<ThreadSummary> threads) {
     }
 
@@ -46,7 +51,8 @@ public final class ForumDtos {
     }
 
     public record MessageView(Long id, String authorName, Role authorRole, String body, Instant createdAt,
-                              int likeCount, boolean liked, boolean mine, boolean opening, boolean canDelete) {
+                              int likeCount, boolean liked, boolean mine, boolean opening, boolean canDelete,
+                              boolean canBan) {
     }
 
     public record LikeState(Long messageId, int likeCount, boolean liked) {

@@ -86,7 +86,7 @@ clearButton.addEventListener('click', async () => {
   }
 })
 
-const user = requireUser(['JUGADOR', 'CURADOR'])
+const user = requireUser(['JUGADOR', 'CURADOR', 'MODERADOR'])
 if (user) {
   renderTopbar(user)
   content.replaceChildren(loadingText('Cargando tu historial…'))

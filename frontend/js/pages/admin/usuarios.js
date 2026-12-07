@@ -4,7 +4,7 @@ import { $, h } from '/js/core/dom.js'
 import { requireUser, ROLE_LABELS } from '/js/core/session.js'
 import { renderTopbar, roleBadge } from '/js/shell/shell.js'
 
-const ROLES = ['SUPERADMIN', 'CURADOR', 'JUGADOR']
+const ROLES = ['SUPERADMIN', 'CURADOR', 'MODERADOR', 'JUGADOR']
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' })
 
 const me = requireUser(['SUPERADMIN'])

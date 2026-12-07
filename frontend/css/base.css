@@ -272,6 +272,11 @@ select:focus {
   background: #e7e9fb;
 }
 
+.role-badge--moderador {
+  color: var(--ruby);
+  background: #fbe9ec;
+}
+
 .role-badge--jugador {
   color: var(--moss);
   background: #e3f3ea;

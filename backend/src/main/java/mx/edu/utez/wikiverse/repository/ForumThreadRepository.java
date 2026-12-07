@@ -39,6 +39,9 @@ public interface ForumThreadRepository extends JpaRepository<ForumThread, Long> 
             """)
     List<ForumThread> findLeastPopular(Instant cutoff, Pageable pageable);
 
+    @Query("select t.id from ForumThread t where t.author.id = :authorId")
+    List<Long> findIdsByAuthor(Long authorId);
+
     @Query("select t.id from ForumThread t where t.lastActivityAt <= :cutoff")
     List<Long> findExpiredIds(Instant cutoff);
 

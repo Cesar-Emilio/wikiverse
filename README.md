@@ -12,6 +12,7 @@ Las wikis de videojuegos están dispersas entre varias plataformas, muchas comun
 |---|---|
 | SuperAdmin | CRUD de catálogos: juegos, wikis (fuentes), plataformas y géneros; asignación de curadores; gestión de usuarios |
 | Curador | Páginas destacadas, guías que agrupan varias páginas y checklists de coleccionables de los juegos asignados |
+| Moderador | Lo mismo que un jugador y, además, modera el foro: borra temas y mensajes, y suspende usuarios (temporal o permanentemente, quitando su contenido si hace falta) |
 | Jugador | Búsqueda en varias wikis, páginas guardadas para leer sin conexión, historial, seguimiento de juegos, progreso en checklists y foro |
 
 ## Stack
@@ -28,7 +29,7 @@ wikiverse/
 ├── backend/                         API REST en Spring Boot
 │   └── src/main/java/mx/edu/utez/wikiverse/
 │       ├── controller/              Endpoints REST
-│       ├── service/                 Reglas de negocio (búsqueda, foro, autenticación)
+│       ├── service/                 Reglas de negocio (búsqueda, foro, moderación, autenticación)
 │       ├── repository/              Repositorios de Spring Data JPA
 │       ├── model/                   Entidades y enums
 │       ├── dto/                     Peticiones y respuestas de la API
@@ -38,7 +39,7 @@ wikiverse/
 │       └── exception/               Errores de la API
 └── frontend/                        PWA en HTML, CSS y JavaScript
     ├── index.html, 404.html, sw.js, manifest.webmanifest
-    ├── pages/<área>/                Páginas: auth, lectura, juegos, foro, curaduria, admin
+    ├── pages/<área>/                Páginas: auth, lectura, juegos, foro, curaduria, moderacion, admin
     ├── js/                          core, shell, features y pages/<área>
     ├── css/
     └── assets/

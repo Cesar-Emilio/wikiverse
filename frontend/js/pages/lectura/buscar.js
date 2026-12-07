@@ -176,7 +176,7 @@ async function loadGames() {
   renderGames()
 }
 
-const user = requireUser(['JUGADOR', 'CURADOR'])
+const user = requireUser(['JUGADOR', 'CURADOR', 'MODERADOR'])
 if (user) {
   renderTopbar(user)
   // En pantallas angostas los filtros empiezan plegados para que los resultados queden arriba

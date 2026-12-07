@@ -1,9 +1,11 @@
 package mx.edu.utez.wikiverse.service;
 
 import mx.edu.utez.wikiverse.config.ForumProperties;
+import mx.edu.utez.wikiverse.model.ForumBan;
 import mx.edu.utez.wikiverse.model.ForumLike;
 import mx.edu.utez.wikiverse.model.ForumMessage;
 import mx.edu.utez.wikiverse.model.ForumThread;
+import mx.edu.utez.wikiverse.repository.ForumBanRepository;
 import mx.edu.utez.wikiverse.repository.ForumLikeRepository;
 import mx.edu.utez.wikiverse.repository.ForumMessageRepository;
 import mx.edu.utez.wikiverse.repository.ForumThreadRepository;
@@ -12,6 +14,7 @@ import mx.edu.utez.wikiverse.model.Game;
 import mx.edu.utez.wikiverse.repository.GameRepository;
 import mx.edu.utez.wikiverse.exception.ApiException;
 import mx.edu.utez.wikiverse.security.CurrentUser;
+import mx.edu.utez.wikiverse.dto.ModerationDtos.BanNotice;
 import mx.edu.utez.wikiverse.dto.ForumDtos.CreatedThread;
 import mx.edu.utez.wikiverse.dto.ForumDtos.ForumOverview;
 import mx.edu.utez.wikiverse.dto.ForumDtos.LikeState;
@@ -32,10 +35,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -46,6 +53,8 @@ import java.util.concurrent.locks.ReentrantLock;
  *   <li>El foro tiene un cupo de temas vivos. Si está lleno, el tema nuevo entra y sale el menos
  *       popular (menos mensajes y «me gusta»; si empatan, el que lleva más tiempo sin actividad).</li>
  *   <li>Cada persona solo puede tener unos cuantos temas abiertos a la vez.</li>
+ *   <li>Los moderadores y el SuperAdmin borran contenido en todo el foro y pueden suspender a una persona;
+ *       los curadores solo borran contenido en los temas de sus juegos.</li>
  * </ul>
  */
 @Service
@@ -56,6 +65,7 @@ public class ForumService {
     private final ForumThreadRepository threads;
     private final ForumMessageRepository messages;
     private final ForumLikeRepository likes;
+    private final ForumBanRepository bans;
     private final GameRepository games;
     private final CurrentUser currentUser;
     private final ForumProperties props;
@@ -64,10 +74,11 @@ public class ForumService {
     private final ReentrantLock createLock = new ReentrantLock();
 
     public ForumService(ForumThreadRepository threads, ForumMessageRepository messages, ForumLikeRepository likes,
-                        GameRepository games, CurrentUser currentUser, ForumProperties props, TransactionTemplate tx) {
+                        ForumBanRepository bans, GameRepository games, CurrentUser currentUser, ForumProperties props, TransactionTemplate tx) {
         this.threads = threads;
         this.messages = messages;
         this.likes = likes;
+        this.bans = bans;
         this.games = games;
         this.currentUser = currentUser;
         this.props = props;
@@ -85,8 +96,10 @@ public class ForumService {
         List<ThreadSummary> alive = threads.findAlive(cutoff, gameId).stream()
                 .map(thread -> summary(thread, userId))
                 .toList();
+        BanNotice ban = activeBan(userId).map(BanNotice::from).orElse(null);
         return new ForumOverview(props.lifetime().toHours(), props.maxThreads(), props.maxThreadsPerUser(),
-                threads.countByAuthorIdAndLastActivityAtAfter(userId, cutoff), alive);
+                threads.countByAuthorIdAndLastActivityAtAfter(userId, cutoff), ban,
+                CurrentUser.isForumModerator(jwt), alive);
     }
 
     public CreatedThread create(ThreadRequest request, Jwt jwt) {
@@ -94,6 +107,7 @@ public class ForumService {
         try {
             return tx.execute(status -> {
                 User author = currentUser.require(jwt);
+                requireNotBanned(author);
                 Game game = games.findById(request.gameId())
                         .filter(Game::isActive)
                         .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Ese juego no está disponible"));
@@ -131,7 +145,7 @@ public class ForumService {
         List<ForumMessage> list = messages.findByThread(threadId);
         Long openingId = list.isEmpty() ? null : list.getFirst().getId();
         List<MessageView> views = list.stream()
-                .map(message -> view(message, userId, moderator, liked.contains(message.getId()),
+                .map(message -> view(message, jwt, moderator, liked.contains(message.getId()),
                         message.getId().equals(openingId)))
                 .toList();
         return new ThreadDetail(summary(thread, userId), canDeleteThread(thread, userId, moderator), moderator, views);
@@ -140,10 +154,11 @@ public class ForumService {
     @Transactional
     public MessageView reply(Long threadId, MessageRequest request, Jwt jwt) {
         User author = currentUser.require(jwt);
+        requireNotBanned(author);
         ForumThread thread = requireAlive(threadId);
         ForumMessage message = messages.save(new ForumMessage(thread, author, request.body().strip()));
         thread.messagePosted(message);
-        return view(message, author.getId(), canModerate(thread, jwt), false, false);
+        return view(message, jwt, canModerate(thread, jwt), false, false);
     }
 
     @Transactional
@@ -182,6 +197,7 @@ public class ForumService {
     @Transactional
     public LikeState like(Long messageId, boolean like, Jwt jwt) {
         User user = currentUser.require(jwt);
+        requireNotBanned(user);
         ForumMessage message = requireAliveMessage(messageId);
         if (message.getAuthor().getId().equals(user.getId())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "No puedes darle «me gusta» a tu propio mensaje");
@@ -206,6 +222,7 @@ public class ForumService {
             if (!expired.isEmpty()) {
                 delete(expired);
             }
+            bans.deleteExpired(Instant.now());
             return expired.size();
         });
         if (purged != null && purged > 0) {
@@ -233,9 +250,66 @@ public class ForumService {
                 .orElseThrow(() -> ApiException.notFound("Ese mensaje ya no existe"));
     }
 
-    /** Moderan el SuperAdmin y los curadores del juego del tema. */
+    /** Borran contenido los moderadores, el SuperAdmin y los curadores del juego del tema. */
     private static boolean canModerate(ForumThread thread, Jwt jwt) {
-        return CurrentUser.isSuperAdmin(jwt) || thread.getGame().isCuratedBy(CurrentUser.id(jwt));
+        return CurrentUser.isForumModerator(jwt) || thread.getGame().isCuratedBy(CurrentUser.id(jwt));
+    }
+
+    /**
+     * Suspenden los moderadores y el SuperAdmin. Nadie se suspende a sí mismo ni al SuperAdmin, y a un
+     * moderador solo lo suspende el SuperAdmin.
+     */
+    public static boolean canBan(Jwt jwt, User target) {
+        if (!CurrentUser.isForumModerator(jwt) || target.getId().equals(CurrentUser.id(jwt))) {
+            return false;
+        }
+        return switch (target.getRole()) {
+            case SUPERADMIN -> false;
+            case MODERADOR -> CurrentUser.isSuperAdmin(jwt);
+            default -> true;
+        };
+    }
+
+    private Optional<ForumBan> activeBan(Long userId) {
+        Instant now = Instant.now();
+        return bans.findByUserId(userId).filter(ban -> ban.isActive(now));
+    }
+
+    private static final DateTimeFormatter BAN_END = DateTimeFormatter
+            .ofPattern("d 'de' MMMM 'a las' HH:mm", Locale.forLanguageTag("es-MX"))
+            .withZone(ZoneId.of("America/Mexico_City"));
+
+    private void requireNotBanned(User user) {
+        activeBan(user.getId()).ifPresent(ban -> {
+            String until = ban.getExpiresAt() == null
+                    ? "de forma permanente"
+                    : "hasta el " + BAN_END.format(ban.getExpiresAt());
+            throw new ApiException(HttpStatus.FORBIDDEN,
+                    "Estás suspendido del foro " + until + ". Motivo: " + ban.getReason());
+        });
+    }
+
+    /**
+     * Quita del foro todo lo que escribió una persona: sus temas (con las respuestas de otros) y sus
+     * mensajes en temas ajenos. Devuelve cuántos temas y mensajes se quitaron.
+     */
+    @Transactional
+    public int[] removeContentOf(Long userId) {
+        List<Long> own = threads.findIdsByAuthor(userId);
+        delete(own);
+        List<ForumMessage> replies = messages.findByAuthor(userId);
+        Set<ForumThread> touched = new HashSet<>();
+        for (ForumMessage message : replies) {
+            likes.deleteByMessageId(message.getId());
+            message.getThread().messageRemoved(message);
+            touched.add(message.getThread());
+            messages.delete(message);
+        }
+        messages.flush();
+        for (ForumThread thread : touched) {
+            messages.findFirstByThreadIdOrderByCreatedAtDescIdDesc(thread.getId()).ifPresent(thread::previewFrom);
+        }
+        return new int[] {own.size(), replies.size()};
     }
 
     private static boolean canDeleteThread(ForumThread thread, Long userId, boolean moderator) {
@@ -251,10 +325,10 @@ public class ForumService {
                 thread.getLastAuthor(), thread.getLastPreview(), thread.getAuthor().getId().equals(userId));
     }
 
-    private static MessageView view(ForumMessage message, Long userId, boolean moderator, boolean liked, boolean opening) {
-        boolean mine = message.getAuthor().getId().equals(userId);
+    private static MessageView view(ForumMessage message, Jwt jwt, boolean moderator, boolean liked, boolean opening) {
+        boolean mine = message.getAuthor().getId().equals(CurrentUser.id(jwt));
         return new MessageView(message.getId(), message.getAuthor().getUsername(), message.getAuthor().getRole(),
                 message.getBody(), message.getCreatedAt(), message.getLikeCount(), liked, mine, opening,
-                !opening && (mine || moderator));
+                !opening && (mine || moderator), canBan(jwt, message.getAuthor()));
     }
 }

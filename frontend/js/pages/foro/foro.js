@@ -3,6 +3,7 @@ import { api, ApiError } from '/js/core/api.js'
 import { confirmDialog, openFormDialog } from '/js/core/dialog.js'
 import { $, h } from '/js/core/dom.js'
 import { field } from '/js/core/forms.js'
+import { banDialog, banNotice, banSummary } from '/js/features/moderation.js'
 import { icon } from '/js/shell/menu.js'
 import { requireUser } from '/js/core/session.js'
 import { renderTopbar, roleBadge } from '/js/shell/shell.js'
@@ -19,6 +20,8 @@ const threadPanel = $('[data-thread]')
 const notice = $('[data-notice]')
 const gameFilter = $('[data-game-filter]')
 const capacity = $('[data-capacity]')
+const banSlot = $('[data-ban-notice]')
+const newThreadButton = $('[data-new-thread]')
 
 const state = {
   overview: null,
@@ -98,8 +101,18 @@ function renderCapacity() {
       ` · tienes ${overview.myThreads} de ${overview.maxThreadsPerUser} abiertos`))
 }
 
+/** Quien está suspendido ve el motivo y no puede abrir temas. */
+function renderBan() {
+  const { ban } = state.overview
+  banSlot.replaceChildren(...(ban ? [banNotice(ban)] : []))
+  newThreadButton.hidden = Boolean(ban)
+}
+
+const banned = () => Boolean(state.overview?.ban)
+
 function renderList() {
   const threads = sortedThreads()
+  renderBan()
   renderCapacity()
   threadList.replaceChildren(...(threads.length
     ? threads.map(threadItem)
@@ -135,8 +148,8 @@ function messageItem(message, thread) {
     'aria-pressed': String(message.liked),
     'aria-label': `${message.liked ? 'Quitar me gusta' : 'Me gusta'} (${message.likeCount})`,
     title: message.mine ? 'No puedes darle me gusta a tu propio mensaje' : 'Me gusta',
-    disabled: message.mine || !navigator.onLine,
-    'data-requires-online': !message.mine,
+    disabled: message.mine || banned() || !navigator.onLine,
+    'data-requires-online': !message.mine && !banned(),
     onClick: async () => {
       likeButton.disabled = true
       try {
@@ -166,7 +179,13 @@ function messageItem(message, thread) {
         class: 'button button--small button--danger-quiet',
         'data-requires-online': true,
         onClick: () => removeMessage(message),
-      }, 'Borrar')))
+      }, 'Borrar'),
+      message.canBan && h('button', {
+        type: 'button',
+        class: 'button button--small button--danger-quiet',
+        'data-requires-online': true,
+        onClick: () => banAuthor(message),
+      }, 'Suspender')))
 }
 
 function threadHeader(detail) {
@@ -267,7 +286,9 @@ function renderThread(detail) {
     Object.assign(threadView, { header, messages })
     return
   }
-  const form = replyForm(detail.thread.id)
+  const form = banned()
+    ? h('p', { class: 'reply reply--blocked muted' }, 'Estás suspendido del foro: puedes leer, pero no responder.')
+    : replyForm(detail.thread.id)
   threadView = {
     id: detail.thread.id, header, messages, form, snapshot,
   }
@@ -343,6 +364,14 @@ async function removeMessage(message) {
   }
 }
 
+async function banAuthor(message) {
+  const result = await banDialog({ username: message.authorName })
+  if (!result) return
+  notice.textContent = banSummary(result)
+  await loadList()
+  refreshThread()
+}
+
 // ---------- Nuevo tema ----------
 
 async function newThread() {
@@ -398,7 +427,7 @@ async function loadGames() {
 const user = requireUser()
 if (user) {
   renderTopbar(user)
-  $('[data-new-thread]').addEventListener('click', newThread)
+  newThreadButton.addEventListener('click', newThread)
   gameFilter.addEventListener('change', () => {
     setUrl()
     loadList()

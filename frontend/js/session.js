@@ -1,4 +1,5 @@
 import { api, ApiError, SESSION_EXPIRED_EVENT, tokenStore } from './api.js'
+import { clearPages } from './offline-pages.js'
 
 const USER_KEY = 'wikiverse.user'
 const EXPIRES_KEY = 'wikiverse.expiresAt'
@@ -42,7 +43,8 @@ export async function register(data) {
 
 export function logout() {
   clearSession()
-  location.replace('/login.html')
+  // Las páginas guardadas para leer sin conexión pertenecen a esta cuenta
+  clearPages().finally(() => location.replace('/login.html'))
 }
 
 window.addEventListener(SESSION_EXPIRED_EVENT, logout)

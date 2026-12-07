@@ -12,6 +12,7 @@
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon-180x180.png" />
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/css/shell.css" />
+    <link rel="stylesheet" href="/css/app.css" />
     <script type="module" src="/js/pages/inicio.js"></script>
   </head>
   <body data-guard="auth">
@@ -24,15 +25,54 @@
         <h1 data-greeting>Hola</h1>
         <p class="page__lead" data-intro></p>
 
-        <div class="empty" data-for-role="SUPERADMIN" hidden>
-          <h2>Empieza por las cuentas</h2>
-          <p>Asigna el rol de curador a quien vaya a preparar guías y desactiva las cuentas que ya no se usen.</p>
-          <a class="button button--primary" href="/usuarios.html">Gestionar usuarios</a>
-        </div>
+        <ul class="shortcut-grid" data-for-role="SUPERADMIN" hidden>
+          <li>
+            <a class="shortcut" href="/admin-juegos.html">
+              <span class="shortcut__title">Juegos</span>
+              <span class="shortcut__text">Registra juegos, sus géneros y plataformas, y asígnales curadores.</span>
+            </a>
+          </li>
+          <li>
+            <a class="shortcut" href="/admin-wikis.html">
+              <span class="shortcut__title">Wikis</span>
+              <span class="shortcut__text">Conecta las wikis de cada juego e indica cuál está vigente.</span>
+            </a>
+          </li>
+          <li>
+            <a class="shortcut" href="/admin-catalogos.html">
+              <span class="shortcut__title">Plataformas y géneros</span>
+              <span class="shortcut__text">Catálogos con los que se describen los juegos.</span>
+            </a>
+          </li>
+          <li>
+            <a class="shortcut" href="/usuarios.html">
+              <span class="shortcut__title">Usuarios</span>
+              <span class="shortcut__text">Asigna el rol de curador y desactiva cuentas.</span>
+            </a>
+          </li>
+        </ul>
 
-        <div class="empty" data-for-role="CURADOR JUGADOR" hidden>
-          <h2>La búsqueda en wikis llega en la siguiente versión</h2>
-          <p>Tu cuenta ya está lista. En cuanto se agreguen los primeros juegos podrás buscar en sus wikis desde aquí.</p>
+        <div class="home" data-for-role="CURADOR JUGADOR" hidden>
+          <form class="search-form" role="search" action="/buscar.html">
+            <label class="visually-hidden" for="q">Qué quieres buscar</label>
+            <input class="input search-form__input" id="q" name="q" type="search" minlength="2" maxlength="100" placeholder="Busca un objeto, jefe o mecánica" required />
+            <button type="submit" class="button button--primary" data-requires-online>Buscar</button>
+          </form>
+
+          <a class="shortcut shortcut--wide" href="/curaduria.html" data-for-role="CURADOR" hidden>
+            <span class="shortcut__title">Curaduría</span>
+            <span class="shortcut__text">Prepara guías, checklists y páginas destacadas de tus juegos asignados.</span>
+          </a>
+
+          <section class="detail-section" aria-labelledby="titulo-mis-juegos">
+            <h2 id="titulo-mis-juegos">Tus juegos</h2>
+            <div data-followed></div>
+          </section>
+
+          <section class="detail-section" aria-labelledby="titulo-recientes">
+            <h2 id="titulo-recientes">Guardadas recientemente</h2>
+            <div data-recent></div>
+          </section>
         </div>
       </section>
     </main>

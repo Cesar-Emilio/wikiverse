@@ -67,52 +67,34 @@
   color: #fff;
 }
 
-/* Inicio: el texto abre la página y la flecha despliega sus secciones */
-.nav-split {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius);
+/* Menús de la barra: un subrayado corto indica que despliegan opciones y se alarga al pasar el ratón */
+.nav-link--dropdown {
+  position: relative;
 }
 
-.nav-split .nav-link {
-  border-radius: var(--radius) 0 0 var(--radius);
-  padding-right: 0.5rem;
+.nav-link--dropdown::after {
+  content: '';
+  position: absolute;
+  bottom: 0.3rem;
+  left: 50%;
+  width: 1.1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translateX(-50%);
+  transition: width 0.18s ease;
 }
 
-.nav-split__toggle {
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  min-height: 2.5rem;
-  border: 0;
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
+.dropdown--hover:hover > .nav-link--dropdown::after,
+.dropdown[data-open] > .nav-link--dropdown::after,
+.nav-link--dropdown:focus-visible::after {
+  width: calc(100% - 1.5rem);
 }
 
-.nav-split__toggle:hover {
-  background: var(--paper);
-}
-
-.nav-split.is-current {
-  background: var(--ink);
-  color: #fff;
-}
-
-.nav-split.is-current .nav-link {
-  background: none;
-  color: #fff;
-}
-
-.nav-split.is-current .nav-split__toggle:hover,
-.nav-split.is-current .nav-link:hover {
-  background: rgb(255 255 255 / 0.15);
-}
-
-.dropdown[data-open] .nav-split__toggle .icon,
-.dropdown[data-open] > .nav-link--menu .icon {
-  transform: rotate(180deg);
+@media (prefers-reduced-motion: reduce) {
+  .nav-link--dropdown::after {
+    transition: none;
+  }
 }
 
 /* ---------- Menús desplegables ---------- */
@@ -152,19 +134,9 @@
 }
 
 @media (hover: hover) and (min-width: 761px) {
-  .dropdown--hover:hover > .dropdown__panel,
-  .nav-split:hover .dropdown__panel {
+  .dropdown--hover:hover > .dropdown__panel {
     display: grid;
   }
-}
-
-/* El menú de Inicio cuelga del botón completo, no solo de la flecha */
-.nav-split .dropdown {
-  position: static;
-}
-
-.nav-split {
-  position: relative;
 }
 
 .dropdown__item {

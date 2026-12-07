@@ -50,16 +50,13 @@ function navGroup(group) {
     class: 'dropdown__item', href: item.href, 'aria-current': here(item.match) ? 'page' : null,
   }, item.label))
 
-  // Con enlace propio (Inicio) el texto lleva a la página y la flecha abre el menú
-  if (group.href) {
-    const toggle = h('button', { type: 'button', class: 'nav-split__toggle', 'aria-label': `Más secciones de ${group.label}` },
-      icon('chevron', 16))
-    return h('div', { class: `nav-split${current ? ' is-current' : ''}` },
-      h('a', { class: 'nav-link', href: group.href, 'aria-current': here(HOME_PATHS) && group.href === '/' ? 'page' : null }, group.label),
-      dropdown({ trigger: toggle, items: options, label: group.label, className: 'dropdown--nav dropdown--hover' }))
-  }
-  const trigger = h('button', { type: 'button', class: `nav-link nav-link--menu${current ? ' is-current' : ''}` },
-    group.label, icon('chevron', 16))
+  // El botón completo es el disparador: el subrayado indica que despliega un menú y crece al pasar
+  // el ratón. Con enlace propio (Inicio) el clic lleva a la página; en pantallas táctiles el primer
+  // toque abre el menú y el segundo navega.
+  const className = `nav-link nav-link--dropdown${current ? ' is-current' : ''}`
+  const trigger = group.href
+    ? h('a', { class: className, href: group.href, 'aria-current': here(HOME_PATHS) && group.href === '/' ? 'page' : null }, group.label)
+    : h('button', { type: 'button', class: className }, group.label)
   return dropdown({ trigger, items: options, label: group.label, className: 'dropdown--nav dropdown--hover' })
 }
 

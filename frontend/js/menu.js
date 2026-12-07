@@ -67,7 +67,19 @@ export function dropdown({ trigger, items, className = '', label, align = 'start
   }
   const options = () => [...panel.querySelectorAll('[role="menuitem"]')]
 
-  trigger.addEventListener('click', () => (root.dataset.open === undefined ? menu.open() : menu.close()))
+  trigger.addEventListener('click', (event) => {
+    // Si el disparador es un enlace, el clic navega; solo en pantallas táctiles (sin hover)
+    // el primer toque abre el menú, porque ahí no hay otra forma de verlo
+    if (trigger.tagName === 'A') {
+      if (root.dataset.open === undefined && matchMedia('(hover: none)').matches) {
+        event.preventDefault()
+        menu.open()
+      }
+      return
+    }
+    if (root.dataset.open === undefined) menu.open()
+    else menu.close()
+  })
   trigger.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault()

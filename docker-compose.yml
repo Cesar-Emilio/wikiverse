@@ -2,7 +2,7 @@
 #   docker compose -p wikiverse-<test|prod> --env-file <credencial> up -d
 # Ningún contenedor publica puertos en el host. Redes compartidas de la EC2:
 #   proxy-net: nginx alcanza al frontend y a la API por nombre
-#   bd-net:    solo la API llega a MySQL (el frontend y nginx no la ven)
+#   db-net:    solo la API llega a MySQL (el frontend y nginx no la ven)
 services:
   api:
     build: ./backend
@@ -26,7 +26,7 @@ services:
       JAVA_TOOL_OPTIONS: ${JAVA_OPTS:--Xmx320m}
     networks:
       - proxy-net
-      - bd-net
+      - db-net
 
   front:
     build: ./frontend
@@ -41,5 +41,5 @@ services:
 networks:
   proxy-net:
     external: true
-  bd-net:
+  db-net:
     external: true

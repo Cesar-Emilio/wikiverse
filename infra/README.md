@@ -9,11 +9,11 @@ Internet ─443/80─► nginx ──┬──► wikiverse-front-prod:80    /wi
                            └──► wikiverse-api-test:8080    /wikiverse-test/api/ ──► mysql:3306
          ─3306──────────────────────────────────────────────────────────────────► mysql
 Host: Jenkins :8080 (fuera de Docker)
-Redes: proxy-net (nginx, frontends y APIs) · bd-net (APIs y MySQL)
+Redes: proxy-net (nginx, frontends y APIs) · db-net (APIs y MySQL)
 ```
 
 - **Grupo de seguridad:** solo 22 (SSH), 8080 (Jenkins), 80, 443 y 3306.
-- **Contenedores de los proyectos:** no publican puertos. nginx los alcanza por nombre dentro de `proxy-net`, y solo las APIs llegan a MySQL por `bd-net`.
+- **Contenedores de los proyectos:** no publican puertos. nginx los alcanza por nombre dentro de `proxy-net`, y solo las APIs llegan a MySQL por `db-net`.
 - **Rutas de nginx:** cada proyecto tiene su archivo en `nginx/proyectos/<proyecto>.conf`. `default.conf` los incluye a todos dentro del mismo servidor HTTPS.
 - **MySQL:** un solo contenedor con una base por ambiente: `wikiverse_prod` y `wikiverse_test`.
 
@@ -36,7 +36,7 @@ En `~/environment`, donde ya están `certbot/` y el compose de nginx:
 1. Crea las redes compartidas, si no existen:
    ```bash
    docker network create proxy-net
-   docker network create bd-net
+   docker network create db-net
    ```
 2. Copia `docker-compose.yml`, `nginx/default.conf` y `nginx/proyectos/wikiverse.conf` de `infra/ec2/`.
    - Cada proyecto pone sus `location` en su propio `nginx/proyectos/<proyecto>.conf`, apuntando a sus contenedores por nombre.

@@ -1819,7 +1819,7 @@
 
 .forum__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
@@ -1828,9 +1828,6 @@
   font-size: var(--step-3);
 }
 
-.forum__rules {
-  font-size: var(--step--1);
-}
 
 .forum__tools {
   display: flex;

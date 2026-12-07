@@ -113,8 +113,6 @@ async function loadList() {
     state.listKey = key
     state.overview = overview
     if (unchanged && threadList.querySelector('.thread-item, .thread-list__empty')) return
-    $('[data-rules]').textContent = `Cada tema desaparece tras ${state.overview.lifetimeHours} h sin mensajes. `
-      + `Caben ${state.overview.maxThreads}: si se llena, sale el menos popular.`
     renderList()
   } catch (error) {
     threadList.replaceChildren(h('li', {}, alertText(errorMessage(error, 'No se pudieron cargar los temas.'))))

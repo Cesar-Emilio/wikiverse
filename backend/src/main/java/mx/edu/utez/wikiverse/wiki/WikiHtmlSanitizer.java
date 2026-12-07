@@ -23,7 +23,9 @@ public class WikiHtmlSanitizer {
     private static final String REMOVED_ELEMENTS = String.join(", ",
             "script", "style", "link", "meta", "noscript", "iframe", "form", "input", "button",
             ".mw-editsection", ".navbox", ".toc", "#toc", ".noprint", ".printfooter", ".catlinks",
-            ".mw-empty-elt", ".references-small", ".mbox-small", ".ambox", ".portable-infobox-navigation");
+            ".mw-empty-elt", ".references-small", ".mbox-small", ".ambox", ".portable-infobox-navigation",
+            // Contenido que la wiki oculta: al quitar los estilos quedaría visible
+            "[hidden]", "[style~=(?i)display\\s*:\\s*none]", ".history-json");
 
     private static final Safelist SAFELIST = Safelist.relaxed()
             .addTags("figure", "figcaption", "abbr", "small", "big", "mark", "dl", "dt", "dd", "hr")

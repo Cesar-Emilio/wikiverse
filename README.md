@@ -12,7 +12,7 @@ Las wikis de videojuegos están dispersas entre varias plataformas, muchas comun
 |---|---|
 | SuperAdmin | CRUD de catálogos: juegos, wikis (fuentes), plataformas y géneros; asignación de curadores; gestión de usuarios |
 | Curador | Páginas destacadas, guías que agrupan varias páginas y checklists de coleccionables de los juegos asignados |
-| Jugador | Búsqueda en varias wikis, páginas guardadas para leer sin conexión, seguimiento de juegos y progreso en checklists |
+| Jugador | Búsqueda en varias wikis, páginas guardadas para leer sin conexión, historial, seguimiento de juegos, progreso en checklists y foro |
 
 ## Stack
 
@@ -25,13 +25,28 @@ Las wikis de videojuegos están dispersas entre varias plataformas, muchas comun
 
 ```
 wikiverse/
-├── backend/    API REST en Spring Boot
-└── frontend/   PWA en HTML, CSS y JavaScript
+├── backend/                         API REST en Spring Boot
+│   └── src/main/java/mx/edu/utez/wikiverse/
+│       ├── controller/              Endpoints REST
+│       ├── service/                 Reglas de negocio (búsqueda, foro, autenticación)
+│       ├── repository/              Repositorios de Spring Data JPA
+│       ├── model/                   Entidades y enums
+│       ├── dto/                     Peticiones y respuestas de la API
+│       ├── security/                JWT, roles y usuario actual
+│       ├── client/                  Cliente de MediaWiki y limpieza del HTML
+│       ├── config/                  Propiedades y datos iniciales
+│       └── exception/               Errores de la API
+└── frontend/                        PWA en HTML, CSS y JavaScript
+    ├── index.html, 404.html, sw.js, manifest.webmanifest
+    ├── pages/<área>/                Páginas: auth, lectura, juegos, foro, curaduria, admin
+    ├── js/                          core, shell, features y pages/<área>
+    ├── css/
+    └── assets/
 ```
 
 ## Datos de ejemplo
 
-Con la variable `DEMO_DATA=true`, el backend carga al arrancar (solo si aún no hay juegos) cinco juegos con wikis reales: Minecraft, Terraria, Pokémon, The Legend of Zelda y The Binding of Isaac. Cada uno trae su wiki vigente y, cuando existe, la copia de Fandom marcada como sin mantenimiento.
+Con la variable `DEMO_DATA=true`, el backend carga al arrancar (solo si aún no hay juegos) 19 juegos con 28 wikis reales, entre ellos Minecraft, Terraria, Pokémon, Stardew Valley, Hollow Knight y Elden Ring. Cada uno trae su wiki vigente y, cuando existe, la copia de Fandom marcada como sin mantenimiento.
 
 ## Flujo de ramas
 

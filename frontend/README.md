@@ -6,31 +6,38 @@ Sitio estático en HTML, CSS y JavaScript (módulos ES), sin frameworks ni paso 
 
 ```
 frontend/
-├── *.html              Una página por pantalla
-├── css/                Estilos base y por sección
+├── index.html            Inicio (según el rol)
+├── 404.html
+├── manifest.webmanifest  Datos para instalar la PWA
+├── sw.js                 Service worker: caché de la app y modo sin conexión
+├── pages/                Una página por pantalla, agrupadas por área
+│   ├── auth/             login, registro
+│   ├── lectura/          buscar, lector, guardadas, historial
+│   ├── juegos/           juegos, juego, guia, checklist
+│   ├── foro/             foro
+│   ├── curaduria/        curaduria, editor-guia, editor-checklist
+│   └── admin/            juegos, wikis, catalogos, usuarios
 ├── js/
-│   ├── config.js       URL del backend según el entorno
-│   ├── api.js          Cliente de la API con el token JWT
-│   ├── session.js      Sesión, roles y protección de páginas
-│   ├── app.js          Aviso sin conexión y registro del service worker
-│   ├── dialog.js       Ventanas modales de formulario y confirmación
-│   ├── offline-pages.js  Copias de las páginas guardadas en IndexedDB
-│   └── pages/          Lógica de cada página
-├── assets/             Íconos y tipografías locales
-├── manifest.webmanifest
-└── sw.js               Service worker (caché de la app para modo sin conexión)
+│   ├── core/             config, api (cliente con JWT), session (roles), dom, forms, ui, dialog
+│   ├── shell/            app (aviso sin conexión y service worker), shell (barra superior), menu
+│   ├── features/         offline-pages (guardadas en IndexedDB), history, follow, editor
+│   └── pages/            Script de cada página, en las mismas áreas que pages/
+├── css/                  Estilos base y por sección
+└── assets/               Íconos, tipografías y capturas de la PWA
 ```
+
+Los módulos se importan con rutas absolutas (`/js/core/api.js`), así que el sitio debe servirse desde la raíz del dominio.
 
 ## Pantallas
 
 | Rol | Páginas |
 |---|---|
-| Todos | `login`, `registro`, `index` (inicio según el rol) |
-| SuperAdmin | `admin-juegos`, `admin-wikis`, `admin-catalogos` (plataformas y géneros), `usuarios` |
-| Jugador y Curador | `buscar`, `lector`, `juegos`, `juego`, `guardadas`, `guia`, `checklist` |
-| Curador | `curaduria`, `editor-guia`, `editor-checklist` |
+| Todos | `auth/login`, `auth/registro`, `index` (inicio según el rol), `foro/foro` |
+| SuperAdmin | `admin/juegos`, `admin/wikis`, `admin/catalogos` (plataformas y géneros), `admin/usuarios` |
+| Jugador y Curador | `lectura/*` y `juegos/*` |
+| Curador | `curaduria/*` |
 
-Las páginas guardadas se descargan en IndexedDB y el lector las muestra cuando no hay conexión. Al cerrar sesión se borran del dispositivo.
+Las páginas guardadas se descargan en IndexedDB, con sus imágenes en la caché del service worker, y el lector las muestra cuando no hay conexión. Al cerrar sesión se borran del dispositivo.
 
 ## Desarrollo local
 
@@ -41,8 +48,8 @@ Las páginas guardadas se descargan en IndexedDB y el lector las muestra cuando 
    npx http-server frontend -p 5500 -c-1
    ```
 
-3. Abre `http://localhost:5500/login.html`.
+3. Abre `http://localhost:5500/pages/auth/login.html`.
 
-En desarrollo, `js/config.js` envía las llamadas a `http://localhost:8080`. En producción el proxy inverso sirve el frontend y `/api` en el mismo dominio.
+En desarrollo, `js/core/config.js` envía las llamadas a `http://localhost:8080`. En producción el proxy inverso sirve el frontend y `/api` en el mismo dominio.
 
 Cuando cambies archivos del frontend, sube `CACHE_VERSION` en `sw.js` para que los dispositivos tomen la versión nueva.

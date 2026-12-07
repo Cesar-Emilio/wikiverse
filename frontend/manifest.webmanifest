@@ -35,7 +35,7 @@
     }
   ],
   "shortcuts": [
-    { "name": "Guardadas", "short_name": "Guardadas", "description": "Páginas para leer sin conexión", "url": "/guardadas.html", "icons": [{ "src": "/assets/icons/pwa-192x192.png", "sizes": "192x192" }] },
-    { "name": "Foro", "short_name": "Foro", "url": "/foro.html", "icons": [{ "src": "/assets/icons/pwa-192x192.png", "sizes": "192x192" }] }
+    { "name": "Guardadas", "short_name": "Guardadas", "description": "Páginas para leer sin conexión", "url": "/pages/lectura/guardadas.html", "icons": [{ "src": "/assets/icons/pwa-192x192.png", "sizes": "192x192" }] },
+    { "name": "Foro", "short_name": "Foro", "url": "/pages/foro/foro.html", "icons": [{ "src": "/assets/icons/pwa-192x192.png", "sizes": "192x192" }] }
   ]
 }

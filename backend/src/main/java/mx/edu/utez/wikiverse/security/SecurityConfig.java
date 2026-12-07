@@ -1,6 +1,6 @@
 package mx.edu.utez.wikiverse.security;
 
-import mx.edu.utez.wikiverse.user.Role;
+import mx.edu.utez.wikiverse.model.Role;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

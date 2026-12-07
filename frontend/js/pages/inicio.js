@@ -1,14 +1,14 @@
-import '../app.js'
-import { api } from '../api.js'
-import { $, $$, h } from '../dom.js'
-import { followButton } from '../follow.js'
-import { clearHistory, historyCard } from '../history.js'
-import { listPages } from '../offline-pages.js'
-import { requireUser } from '../session.js'
-import { renderTopbar } from '../shell.js'
+import '/js/shell/app.js'
+import { api } from '/js/core/api.js'
+import { $, $$, h } from '/js/core/dom.js'
+import { followButton } from '/js/features/follow.js'
+import { clearHistory, historyCard } from '/js/features/history.js'
+import { listPages } from '/js/features/offline-pages.js'
+import { requireUser } from '/js/core/session.js'
+import { renderTopbar } from '/js/shell/shell.js'
 import {
   errorMessage, gameCover, pageThumb, readerHref,
-} from '../ui.js'
+} from '/js/core/ui.js'
 
 const INTRO = {
   SUPERADMIN: 'Administras los catálogos de Wikiverse y las cuentas de los usuarios.',
@@ -68,10 +68,10 @@ async function renderFollowed() {
     const games = await api('/api/me/games')
     slot.replaceChildren(games.length
       ? h('ul', { class: 'tile-row' }, games.map((game) => h('li', {},
-        h('a', { class: 'tile', href: `/juego.html?id=${game.id}` },
+        h('a', { class: 'tile', href: `/pages/juegos/juego.html?id=${game.id}` },
           gameCover(game, 'cover tile__cover'),
           h('span', { class: 'tile__name' }, game.name)))))
-      : muted('Aún no sigues juegos. ', h('a', { href: '/juegos.html' }, 'Explora el catálogo'), ' y sigue los tuyos.'))
+      : muted('Aún no sigues juegos. ', h('a', { href: '/pages/juegos/juegos.html' }, 'Explora el catálogo'), ' y sigue los tuyos.'))
   } catch {
     slot.replaceChildren(muted('Tus juegos se mostrarán cuando tengas conexión.'))
   }
@@ -111,7 +111,7 @@ function pageCards(pages) {
 
 function contentCards(items) {
   return h('ul', { class: 'rec-content' }, items.map((item) => h('li', {},
-    h('a', { class: 'rec-content__card', href: item.kind === 'GUIA' ? `/guia.html?id=${item.id}` : `/checklist.html?id=${item.id}` },
+    h('a', { class: 'rec-content__card', href: item.kind === 'GUIA' ? `/pages/juegos/guia.html?id=${item.id}` : `/pages/juegos/checklist.html?id=${item.id}` },
       gameCover({ name: item.gameName, coverUrl: item.gameCoverUrl }, 'cover rec-content__cover'),
       h('span', { class: 'rec-content__body' },
         h('span', { class: `kind kind--${item.kind.toLowerCase()}` }, item.kind === 'GUIA' ? 'Guía' : 'Checklist'),
@@ -121,7 +121,7 @@ function contentCards(items) {
 
 function gameCards(games) {
   return h('ul', { class: 'rec-games' }, games.map((game) => h('li', { class: 'rec-game' },
-    h('a', { class: 'rec-game__link', href: `/juego.html?id=${game.id}` },
+    h('a', { class: 'rec-game__link', href: `/pages/juegos/juego.html?id=${game.id}` },
       gameCover(game, 'cover rec-game__cover'),
       h('span', { class: 'rec-game__name' }, game.name),
       h('span', { class: 'rec-game__reason' }, game.reason)),

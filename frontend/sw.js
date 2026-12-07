@@ -1,7 +1,7 @@
 // Service worker de Wikiverse.
 // Cambia CACHE_VERSION cada vez que se modifiquen archivos del frontend para que
 // los dispositivos descarguen la versión nueva.
-const CACHE_VERSION = 'v11'
+const CACHE_VERSION = 'v12'
 const CACHE_NAME = `wikiverse-${CACHE_VERSION}`
 // Imágenes de otros sitios (portadas, imágenes de las wikis). No dependen de la versión de la app.
 const IMAGE_CACHE = 'wikiverse-images'
@@ -10,21 +10,30 @@ const MAX_IMAGES = 300
 const SAVED_IMAGE_CACHE = 'wikiverse-saved-images'
 const KEEP = [CACHE_NAME, IMAGE_CACHE, SAVED_IMAGE_CACHE]
 
-const PAGES = [
-  'index', 'login', 'registro', 'usuarios', '404',
-  'admin-juegos', 'admin-wikis', 'admin-catalogos',
-  'buscar', 'lector', 'juegos', 'juego', 'guardadas', 'guia', 'checklist',
-  'curaduria', 'editor-guia', 'editor-checklist', 'historial', 'foro',
-]
+// Páginas por área: pages/<área>/<página>.html con su script en js/pages/<área>/<página>.js
+const AREAS = {
+  auth: ['login', 'registro'],
+  lectura: ['buscar', 'lector', 'guardadas', 'historial'],
+  juegos: ['juegos', 'juego', 'guia', 'checklist'],
+  foro: ['foro'],
+  curaduria: ['curaduria', 'editor-guia', 'editor-checklist'],
+  admin: ['juegos', 'wikis', 'catalogos', 'usuarios'],
+}
+const PAGES = Object.entries(AREAS).flatMap(([area, pages]) => pages.map((page) => `${area}/${page}`))
 
-const SCRIPTS = [
-  'config', 'api', 'session', 'dom', 'forms', 'app', 'shell', 'menu', 'history', 'ui', 'dialog', 'follow', 'editor', 'offline-pages',
-]
+// Módulos compartidos: js/<carpeta>/<módulo>.js
+const MODULES = {
+  core: ['config', 'api', 'session', 'dom', 'forms', 'ui', 'dialog'],
+  shell: ['shell', 'menu', 'app'],
+  features: ['offline-pages', 'history', 'follow', 'editor'],
+}
 
 // Archivos que se guardan al instalar la app para que abra sin conexión
 const APP_SHELL = [
   '/',
-  ...PAGES.map((page) => `/${page}.html`),
+  '/index.html',
+  '/404.html',
+  ...PAGES.map((page) => `/pages/${page}.html`),
   '/manifest.webmanifest',
   '/favicon.ico',
   '/css/base.css',
@@ -32,8 +41,9 @@ const APP_SHELL = [
   '/css/shell.css',
   '/css/admin.css',
   '/css/app.css',
-  ...SCRIPTS.map((script) => `/js/${script}.js`),
-  ...PAGES.filter((page) => page !== '404').map((page) => `/js/pages/${page === 'index' ? 'inicio' : page}.js`),
+  ...Object.entries(MODULES).flatMap(([folder, names]) => names.map((name) => `/js/${folder}/${name}.js`)),
+  '/js/pages/inicio.js',
+  ...PAGES.map((page) => `/js/pages/${page}.js`),
   '/assets/icons/logo.svg',
   '/assets/icons/offline.svg',
   '/assets/icons/pwa-192x192.png',

@@ -1,7 +1,7 @@
 package mx.edu.utez.wikiverse;
 
 import com.jayway.jsonpath.JsonPath;
-import mx.edu.utez.wikiverse.forum.ForumService;
+import mx.edu.utez.wikiverse.service.ForumService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

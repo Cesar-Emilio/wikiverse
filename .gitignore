@@ -1,0 +1,25 @@
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editores
+.idea/
+.vscode/
+*.iml
+
+# Frontend (Node)
+node_modules/
+dist/
+build/
+npm-debug.log*
+
+# Backend (Java / Maven)
+target/
+*.class
+*.log
+hs_err_pid*

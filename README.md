@@ -16,7 +16,7 @@ Las wikis de videojuegos están dispersas entre varias plataformas, muchas comun
 
 ## Stack
 
-- **Frontend:** React (PWA)
+- **Frontend:** HTML, CSS y JavaScript sin frameworks (PWA)
 - **Backend:** Spring Boot
 - **Base de datos:** MySQL
 - **Infraestructura:** Docker, Jenkins, AWS EC2, proxy inverso con HTTPS (Certbot + DuckDNS)
@@ -26,7 +26,7 @@ Las wikis de videojuegos están dispersas entre varias plataformas, muchas comun
 ```
 wikiverse/
 ├── backend/    API REST en Spring Boot
-└── frontend/   PWA en React
+└── frontend/   PWA en HTML, CSS y JavaScript
 ```
 
 ## Flujo de ramas

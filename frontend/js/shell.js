@@ -1,8 +1,21 @@
 import { $, h } from './dom.js'
 import { logout, ROLE_LABELS } from './session.js'
 
+const READERS = ['JUGADOR', 'CURADOR']
+
 const NAV = [
   { href: '/', label: 'Inicio', match: ['/', '/index.html'] },
+  { href: '/buscar.html', label: 'Buscar', match: ['/buscar.html', '/lector.html'], roles: READERS },
+  {
+    href: '/juegos.html', label: 'Juegos', match: ['/juegos.html', '/juego.html', '/guia.html', '/checklist.html'], roles: READERS,
+  },
+  { href: '/guardadas.html', label: 'Guardadas', match: ['/guardadas.html'], roles: READERS },
+  {
+    href: '/curaduria.html', label: 'Curaduría', match: ['/curaduria.html', '/editor-guia.html', '/editor-checklist.html'], roles: ['CURADOR'],
+  },
+  { href: '/admin-juegos.html', label: 'Juegos', match: ['/admin-juegos.html'], roles: ['SUPERADMIN'] },
+  { href: '/admin-wikis.html', label: 'Wikis', match: ['/admin-wikis.html'], roles: ['SUPERADMIN'] },
+  { href: '/admin-catalogos.html', label: 'Plataformas y géneros', match: ['/admin-catalogos.html'], roles: ['SUPERADMIN'] },
   { href: '/usuarios.html', label: 'Usuarios', match: ['/usuarios.html'], roles: ['SUPERADMIN'] },
 ]
 

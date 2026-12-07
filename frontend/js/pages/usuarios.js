@@ -50,8 +50,8 @@ function renderRow(user, busy) {
 
   return h('tr', { class: user.active ? null : 'is-inactive' },
     h('td', {},
-      h('span', { class: 'users-table__name' }, user.username, isMe && h('span', { class: 'you' }, 'tú')),
-      h('span', { class: 'users-table__email' }, user.email)),
+      h('span', { class: 'data-table__name' }, user.username, isMe && h('span', { class: 'you' }, 'tú')),
+      h('span', { class: 'data-table__email' }, user.email)),
     h('td', {}, roleCell),
     h('td', {}, statusCell),
     h('td', {}, dateFormat.format(new Date(user.createdAt))))

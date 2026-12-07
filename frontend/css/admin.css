@@ -5,12 +5,12 @@
   background: var(--surface);
 }
 
-.users-table {
+.data-table {
   width: 100%;
   border-collapse: collapse;
 }
 
-.users-table th {
+.data-table th {
   padding: 0.75rem 1rem;
   border-bottom: 2px solid var(--ink);
   background: var(--paper);
@@ -19,36 +19,36 @@
   text-align: left;
 }
 
-.users-table td {
+.data-table td {
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
 
-.users-table tr:last-child td {
+.data-table tr:last-child td {
   border-bottom: none;
 }
 
-.users-table select {
+.data-table select {
   width: auto;
   min-width: 9rem;
 }
 
-.users-table__name {
+.data-table__name {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   font-weight: 700;
 }
 
-.users-table__email {
+.data-table__email {
   display: block;
   color: var(--ink-soft);
   font-size: var(--step--1);
 }
 
-.users-table tr.is-inactive .users-table__name,
-.users-table tr.is-inactive .users-table__email {
+.data-table tr.is-inactive .data-table__name,
+.data-table tr.is-inactive .data-table__email {
   color: #8a8da6;
 }
 

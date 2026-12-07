@@ -187,6 +187,8 @@ a {
 }
 
 .field input,
+.field textarea,
+.input,
 select {
   width: 100%;
   min-height: 2.75rem;
@@ -198,14 +200,23 @@ select {
   font: inherit;
 }
 
+.field textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
 .field input:focus,
+.field textarea:focus,
+.input:focus,
 select:focus {
   border-color: var(--mana);
   outline: none;
   box-shadow: 0 0 0 3px rgb(52 70 212 / 0.25);
 }
 
-.field input[aria-invalid='true'] {
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'],
+.field select[aria-invalid='true'] {
   border-color: var(--ruby);
 }
 

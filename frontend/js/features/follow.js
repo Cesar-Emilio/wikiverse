@@ -1,6 +1,6 @@
-import { api } from '/js/core/api.js'
-import { h } from '/js/core/dom.js'
-import { errorMessage } from '/js/core/ui.js'
+import { api } from '../core/api.js'
+import { h } from '../core/dom.js'
+import { errorMessage } from '../core/ui.js'
 
 /** Botón para seguir o dejar de seguir un juego. */
 export function followButton(game, { onChange = () => {}, onError = () => {} } = {}) {

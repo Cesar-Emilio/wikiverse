@@ -1,13 +1,13 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { confirmDialog, openFormDialog } from '/js/core/dialog.js'
-import { $, h } from '/js/core/dom.js'
-import { checkbox, field } from '/js/core/forms.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { confirmDialog, openFormDialog } from '../../core/dialog.js'
+import { $, h } from '../../core/dom.js'
+import { checkbox, field } from '../../core/forms.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 import {
   alertText, emptyState, errorMessage, loadingText, params, STATUS_LABELS, statusPill,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const content = $('[data-content]')
 const notice = $('[data-notice]')
@@ -106,7 +106,7 @@ function row(wiki) {
 function render() {
   if (!games.length) {
     content.replaceChildren(emptyState('Primero registra un juego', 'Cada wiki pertenece a un juego.',
-      h('a', { class: 'button button--primary', href: '/pages/admin/juegos.html' }, 'Ir a juegos')))
+      h('a', { class: 'button button--primary', href: 'pages/admin/juegos.html' }, 'Ir a juegos')))
     return
   }
   const gameId = Number(gameFilter.value) || null

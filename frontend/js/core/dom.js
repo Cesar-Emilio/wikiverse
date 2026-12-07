@@ -2,6 +2,15 @@
  * Crea elementos del DOM. El texto siempre se inserta como nodo de texto,
  * nunca como HTML, para que los datos de los usuarios no puedan inyectar código.
  */
+/**
+ * Ruta de la página abierta relativa a la raíz de la app: '' en el inicio, 'pages/foro/foro.html', etc.
+ * La raíz cambia según dónde se publique (/, /wikiverse/, /wikiverse-test/), por eso se toma de <base>.
+ */
+export function appPath() {
+  const root = new URL(document.baseURI).pathname
+  return location.pathname.startsWith(root) ? location.pathname.slice(root.length) : location.pathname
+}
+
 export function h(tag, attrs = {}, ...children) {
   const element = document.createElement(tag)
   for (const [key, value] of Object.entries(attrs)) {

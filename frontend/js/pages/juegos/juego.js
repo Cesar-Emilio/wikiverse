@@ -1,12 +1,12 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { $, h } from '/js/core/dom.js'
-import { followButton } from '/js/features/follow.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { $, h } from '../../core/dom.js'
+import { followButton } from '../../features/follow.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 import {
   alertText, errorMessage, gameCover, loadingText, params, progressBar, readerHref, statusPill,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const content = $('[data-content]')
 const gameId = Number(params.get('id'))
@@ -32,8 +32,8 @@ function header(detail, notice) {
           onChange: (followed) => { notice.textContent = followed ? `Ahora sigues ${game.name}.` : `Dejaste de seguir ${game.name}.` },
           onError: (message) => { notice.textContent = message },
         }),
-        detail.canCurate && h('a', { class: 'button button--small', href: `/pages/curaduria/curaduria.html?juego=${game.id}` }, 'Administrar contenido')),
-      h('form', { class: 'search-form search-form--compact', role: 'search', action: '/pages/lectura/buscar.html' },
+        detail.canCurate && h('a', { class: 'button button--small', href: `pages/curaduria/curaduria.html?juego=${game.id}` }, 'Administrar contenido')),
+      h('form', { class: 'search-form search-form--compact', role: 'search', action: 'pages/lectura/buscar.html' },
         h('input', { type: 'hidden', name: 'juego', value: game.id }),
         h('label', { class: 'visually-hidden', for: 'q' }, `Buscar en las wikis de ${game.name}`),
         h('input', {
@@ -47,7 +47,7 @@ function render(detail) {
   document.title = `${detail.game.name} - Wikiverse`
 
   content.replaceChildren(
-    h('nav', { class: 'breadcrumbs', 'aria-label': 'Ruta' }, h('a', { href: '/pages/juegos/juegos.html' }, 'Juegos'), ' / ', detail.game.name),
+    h('nav', { class: 'breadcrumbs', 'aria-label': 'Ruta' }, h('a', { href: 'pages/juegos/juegos.html' }, 'Juegos'), ' / ', detail.game.name),
     header(detail, notice),
     notice,
     h('div', { class: 'detail-grid' },
@@ -58,12 +58,12 @@ function render(detail) {
           page.note && h('p', { class: 'link-list__note' }, page.note)))) : null,
         'Los curadores todavía no destacan páginas.'),
         section('Guías', detail.guides.length ? h('ul', { class: 'card-list' }, detail.guides.map((guide) => h('li', { class: 'mini-card' },
-          h('a', { class: 'mini-card__title', href: `/pages/juegos/guia.html?id=${guide.id}` }, guide.title),
+          h('a', { class: 'mini-card__title', href: `pages/juegos/guia.html?id=${guide.id}` }, guide.title),
           guide.summary && h('p', {}, guide.summary),
           h('span', { class: 'mini-card__meta' }, `${guide.stepCount} paso${guide.stepCount === 1 ? '' : 's'} · por ${guide.author}`)))) : null,
         'Aún no hay guías para este juego.'),
         section('Checklists', detail.checklists.length ? h('ul', { class: 'card-list' }, detail.checklists.map((checklist) => h('li', { class: 'mini-card' },
-          h('a', { class: 'mini-card__title', href: `/pages/juegos/checklist.html?id=${checklist.id}` }, checklist.title),
+          h('a', { class: 'mini-card__title', href: `pages/juegos/checklist.html?id=${checklist.id}` }, checklist.title),
           checklist.description && h('p', {}, checklist.description),
           progressBar(checklist.doneCount, checklist.itemCount, `Progreso en ${checklist.title}`)))) : null,
         'Aún no hay checklists para este juego.')),
@@ -79,7 +79,7 @@ function render(detail) {
 
 async function load() {
   if (!gameId) {
-    content.replaceChildren(alertText('Falta indicar el juego.'), h('a', { href: '/pages/juegos/juegos.html' }, 'Ver todos los juegos'))
+    content.replaceChildren(alertText('Falta indicar el juego.'), h('a', { href: 'pages/juegos/juegos.html' }, 'Ver todos los juegos'))
     return
   }
   content.replaceChildren(loadingText('Cargando juego…'))
@@ -87,7 +87,7 @@ async function load() {
     render(await api(`/api/games/${gameId}`))
   } catch (error) {
     content.replaceChildren(alertText(errorMessage(error, 'No se pudo cargar el juego.')),
-      h('a', { href: '/pages/juegos/juegos.html' }, 'Ver todos los juegos'))
+      h('a', { href: 'pages/juegos/juegos.html' }, 'Ver todos los juegos'))
   }
 }
 

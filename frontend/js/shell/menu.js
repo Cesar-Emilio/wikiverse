@@ -1,4 +1,4 @@
-import { h } from '/js/core/dom.js'
+import { h } from '../core/dom.js'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 

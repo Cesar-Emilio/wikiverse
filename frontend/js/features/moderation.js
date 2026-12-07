@@ -1,7 +1,7 @@
-import { api } from '/js/core/api.js'
-import { openFormDialog } from '/js/core/dialog.js'
-import { h } from '/js/core/dom.js'
-import { checkbox, field } from '/js/core/forms.js'
+import { api } from '../core/api.js'
+import { openFormDialog } from '../core/dialog.js'
+import { h } from '../core/dom.js'
+import { checkbox, field } from '../core/forms.js'
 
 /** Duraciones que ofrece la moderación; sin horas la suspensión es permanente. */
 export const BAN_DURATIONS = [

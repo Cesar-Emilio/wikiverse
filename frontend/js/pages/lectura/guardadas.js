@@ -1,21 +1,21 @@
-import '/js/shell/app.js'
-import { api, ApiError } from '/js/core/api.js'
-import { $, h } from '/js/core/dom.js'
+import '../../shell/app.js'
+import { api, ApiError } from '../../core/api.js'
+import { $, h } from '../../core/dom.js'
 import {
   listPages, pageKey, removePage, storePage,
-} from '/js/features/offline-pages.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+} from '../../features/offline-pages.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 import {
   emptyState, errorMessage, formatDate, loadingText, readerHref,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const content = $('[data-content]')
 const notice = $('[data-notice]')
 
 const emptyView = () => emptyState('Aún no guardas páginas',
   'Al leer una página usa «Guardar» para tenerla aquí y leerla aunque no tengas conexión.',
-  h('a', { class: 'button button--primary', href: '/pages/lectura/buscar.html' }, 'Buscar en las wikis'))
+  h('a', { class: 'button button--primary', href: 'pages/lectura/buscar.html' }, 'Buscar en las wikis'))
 
 function offlineBadge(available) {
   return h('span', { class: `pill ${available ? 'pill--ok' : 'pill--off'}` }, available ? 'Sin conexión: lista' : 'Descargando…')

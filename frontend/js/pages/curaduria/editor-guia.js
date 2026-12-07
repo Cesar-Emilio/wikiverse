@@ -1,10 +1,10 @@
-import '/js/shell/app.js'
-import { $, h } from '/js/core/dom.js'
+import '../../shell/app.js'
+import { $, h } from '../../core/dom.js'
 import {
   mountEditor, previewLink, rowField, sourceSelect,
-} from '/js/features/editor.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+} from '../../features/editor.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 
 const user = requireUser(['CURADOR', 'SUPERADMIN'])
 if (user) {

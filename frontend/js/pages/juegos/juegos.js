@@ -1,12 +1,12 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { $, h } from '/js/core/dom.js'
-import { followButton } from '/js/features/follow.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { $, h } from '../../core/dom.js'
+import { followButton } from '../../features/follow.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 import {
   alertText, emptyState, errorMessage, gameCover, loadingText,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const content = $('[data-content]')
 const filterInput = $('[data-filter]')
@@ -15,7 +15,7 @@ let games = []
 
 function card(game) {
   return h('li', { class: 'game-card' },
-    h('a', { class: 'game-card__link', href: `/pages/juegos/juego.html?id=${game.id}` },
+    h('a', { class: 'game-card__link', href: `pages/juegos/juego.html?id=${game.id}` },
       gameCover(game, 'cover game-card__cover'),
       h('span', { class: 'game-card__body' },
         h('span', { class: 'game-card__name' }, game.name),

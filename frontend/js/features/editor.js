@@ -1,9 +1,9 @@
-import { api, ApiError } from '/js/core/api.js'
-import { $, $$, h } from '/js/core/dom.js'
+import { api, ApiError } from '../core/api.js'
+import { $, $$, h } from '../core/dom.js'
 import {
   checkbox, field, setFormAlert, setSending, showFieldErrors,
-} from '/js/core/forms.js'
-import { alertText, emptyState, errorMessage, loadingText, params, readerHref } from '/js/core/ui.js'
+} from '../core/forms.js'
+import { alertText, emptyState, errorMessage, loadingText, params, readerHref } from '../core/ui.js'
 
 let uid = 0
 const nextId = (prefix) => `${prefix}-${++uid}`
@@ -104,7 +104,7 @@ export function mountEditor(config) {
       })
       dirty = false
       sessionStorage.setItem('wikiverse.notice', `Se guardó «${saved.title}».`)
-      location.assign(`/pages/curaduria/curaduria.html?juego=${saved.gameId}`)
+      location.assign(`pages/curaduria/curaduria.html?juego=${saved.gameId}`)
     } catch (error) {
       setSending(form, false)
       if (!(error instanceof ApiError)) {
@@ -153,7 +153,7 @@ export function mountEditor(config) {
           },
         }, config.addLabel)),
       h('div', { class: 'editor__actions' },
-        h('a', { class: 'button button--quiet', href: `/pages/curaduria/curaduria.html?juego=${gameId}` }, 'Cancelar'),
+        h('a', { class: 'button button--quiet', href: `pages/curaduria/curaduria.html?juego=${gameId}` }, 'Cancelar'),
         h('button', { type: 'submit', class: 'button button--primary', 'data-requires-online': true }, id ? 'Guardar cambios' : 'Crear')))
 
     const rows = existing?.[config.rowsKey]?.length ? existing[config.rowsKey] : [config.emptyRow()]
@@ -170,7 +170,7 @@ export function mountEditor(config) {
     })
 
     content.replaceChildren(
-      h('nav', { class: 'breadcrumbs', 'aria-label': 'Ruta' }, h('a', { href: '/pages/curaduria/curaduria.html' }, 'Curaduría'), ` / ${id ? 'Editar' : 'Nueva'}`),
+      h('nav', { class: 'breadcrumbs', 'aria-label': 'Ruta' }, h('a', { href: 'pages/curaduria/curaduria.html' }, 'Curaduría'), ` / ${id ? 'Editar' : 'Nueva'}`),
       h('h1', {}, id ? `Editar ${config.singular}` : config.newTitle),
       form)
     form.elements.title.focus()
@@ -191,7 +191,7 @@ export function mountEditor(config) {
       render(existing)
     } catch (error) {
       content.replaceChildren(alertText(errorMessage(error, 'No se pudo abrir el editor.')),
-        h('a', { href: '/pages/curaduria/curaduria.html' }, 'Volver a curaduría'))
+        h('a', { href: 'pages/curaduria/curaduria.html' }, 'Volver a curaduría'))
     }
   }
 

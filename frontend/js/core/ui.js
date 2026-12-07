@@ -1,5 +1,5 @@
-import { ApiError } from '/js/core/api.js'
-import { h } from '/js/core/dom.js'
+import { ApiError } from './api.js'
+import { h } from './dom.js'
 
 /** Parámetros de la dirección actual (?fuente=…&titulo=…). */
 export const params = new URLSearchParams(location.search)
@@ -9,7 +9,7 @@ export function errorMessage(error, fallback) {
 }
 
 export function readerHref(sourceId, title) {
-  return `/pages/lectura/lector.html?fuente=${sourceId}&titulo=${encodeURIComponent(title)}`
+  return `pages/lectura/lector.html?fuente=${sourceId}&titulo=${encodeURIComponent(title)}`
 }
 
 export const STATUS_LABELS = {

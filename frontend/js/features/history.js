@@ -1,8 +1,8 @@
-import { api } from '/js/core/api.js'
-import { h } from '/js/core/dom.js'
+import { api } from '../core/api.js'
+import { h } from '../core/dom.js'
 import {
   errorMessage, pageThumb, readerHref, timeAgo,
-} from '/js/core/ui.js'
+} from '../core/ui.js'
 
 /**
  * Tarjeta de una página del historial: imagen de la página (o portada del juego), título,

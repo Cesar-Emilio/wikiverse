@@ -1,11 +1,11 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { $, $$, h } from '/js/core/dom.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { $, $$, h } from '../../core/dom.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 import {
   alertText, emptyState, errorMessage, gameCover, loadingText, readerHref,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const filters = $('[data-filters]')
 const gamesSlot = $('[data-games]')
@@ -163,7 +163,7 @@ async function run(state) {
     if (current !== searchId) return
     summary.textContent = ''
     content.replaceChildren(alertText(errorMessage(error, 'No se pudo completar la búsqueda.')),
-      h('p', { hidden: navigator.onLine }, 'Sin conexión puedes leer tus ', h('a', { href: '/pages/lectura/guardadas.html' }, 'páginas guardadas'), '.'))
+      h('p', { hidden: navigator.onLine }, 'Sin conexión puedes leer tus ', h('a', { href: 'pages/lectura/guardadas.html' }, 'páginas guardadas'), '.'))
   }
 }
 

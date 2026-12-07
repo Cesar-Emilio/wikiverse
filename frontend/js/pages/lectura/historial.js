@@ -1,13 +1,13 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { confirmDialog } from '/js/core/dialog.js'
-import { $, h } from '/js/core/dom.js'
-import { clearHistory, historyCard } from '/js/features/history.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { confirmDialog } from '../../core/dialog.js'
+import { $, h } from '../../core/dom.js'
+import { clearHistory, historyCard } from '../../features/history.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 import {
   alertText, emptyState, errorMessage, loadingText,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const content = $('[data-content]')
 const notice = $('[data-notice]')
@@ -45,7 +45,7 @@ function renderEmpty() {
   clearButton.hidden = true
   content.replaceChildren(emptyState('Tu historial está vacío',
     'Cuando abras páginas desde el buscador, una guía o tus guardadas, aparecerán aquí con su imagen.',
-    h('a', { class: 'button button--primary', href: '/pages/juegos/juegos.html' }, 'Explorar juegos')))
+    h('a', { class: 'button button--primary', href: 'pages/juegos/juegos.html' }, 'Explorar juegos')))
 }
 
 const cardOptions = {
@@ -96,6 +96,6 @@ if (user) {
     content.replaceChildren(navigator.onLine
       ? alertText(errorMessage(error, 'No se pudo cargar tu historial. Intenta de nuevo en un momento.'))
       : emptyState('Sin conexión', 'Tu historial se mostrará cuando vuelvas a tener conexión.',
-        h('a', { class: 'button button--primary', href: '/pages/lectura/guardadas.html' }, 'Leer mis guardadas')))
+        h('a', { class: 'button button--primary', href: 'pages/lectura/guardadas.html' }, 'Leer mis guardadas')))
   }
 }

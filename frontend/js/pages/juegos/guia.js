@@ -1,11 +1,11 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { $, h } from '/js/core/dom.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { $, h } from '../../core/dom.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 import {
   alertText, errorMessage, formatDate, loadingText, params, readerHref,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const content = $('[data-content]')
 
@@ -13,7 +13,7 @@ function render(guide) {
   document.title = `${guide.title} - Wikiverse`
   content.replaceChildren(
     h('nav', { class: 'breadcrumbs', 'aria-label': 'Ruta' },
-      h('a', { href: `/pages/juegos/juego.html?id=${guide.gameId}` }, guide.gameName), ' / Guía'),
+      h('a', { href: `pages/juegos/juego.html?id=${guide.gameId}` }, guide.gameName), ' / Guía'),
     h('header', { class: 'doc-header' },
       h('h1', {}, guide.title),
       guide.summary && h('p', { class: 'page__lead' }, guide.summary),
@@ -32,7 +32,7 @@ async function load() {
     render(await api(`/api/guides/${Number(params.get('id'))}`))
   } catch (error) {
     content.replaceChildren(alertText(errorMessage(error, 'No se pudo cargar la guía.')),
-      h('a', { href: '/pages/juegos/juegos.html' }, 'Ver juegos'))
+      h('a', { href: 'pages/juegos/juegos.html' }, 'Ver juegos'))
   }
 }
 

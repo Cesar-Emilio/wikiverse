@@ -1,11 +1,11 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { confirmDialog } from '/js/core/dialog.js'
-import { $, h } from '/js/core/dom.js'
-import { requireUser } from '/js/core/session.js'
-import { errorMessage, formatDate } from '/js/core/ui.js'
-import { banDialog, banSummary, banUntil } from '/js/features/moderation.js'
-import { renderTopbar, roleBadge } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { confirmDialog } from '../../core/dialog.js'
+import { $, h } from '../../core/dom.js'
+import { requireUser } from '../../core/session.js'
+import { errorMessage, formatDate } from '../../core/ui.js'
+import { banDialog, banSummary, banUntil } from '../../features/moderation.js'
+import { renderTopbar, roleBadge } from '../../shell/shell.js'
 
 const alertEl = $('[data-alert]')
 const noticeEl = $('[data-notice]')

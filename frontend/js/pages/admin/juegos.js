@@ -1,11 +1,11 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { confirmDialog, openFormDialog } from '/js/core/dialog.js'
-import { $, h } from '/js/core/dom.js'
-import { checkbox, checkedIds, checkGroup, field } from '/js/core/forms.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
-import { alertText, emptyState, errorMessage, gameCover, loadingText } from '/js/core/ui.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { confirmDialog, openFormDialog } from '../../core/dialog.js'
+import { $, h } from '../../core/dom.js'
+import { checkbox, checkedIds, checkGroup, field } from '../../core/forms.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
+import { alertText, emptyState, errorMessage, gameCover, loadingText } from '../../core/ui.js'
 
 const content = $('[data-content]')
 const notice = $('[data-notice]')
@@ -163,7 +163,7 @@ function row(game) {
     h('td', {}, names(game.genres)),
     h('td', {}, names(game.platforms)),
     h('td', {}, names(game.curators)),
-    h('td', {}, h('a', { href: `/pages/admin/wikis.html?juego=${game.id}` }, game.sourceCount === 1 ? '1 wiki' : `${game.sourceCount} wikis`)),
+    h('td', {}, h('a', { href: `pages/admin/wikis.html?juego=${game.id}` }, game.sourceCount === 1 ? '1 wiki' : `${game.sourceCount} wikis`)),
     h('td', {}, h('span', { class: `pill ${game.active ? 'pill--ok' : 'pill--off'}` }, game.active ? 'Activo' : 'Inactivo')),
     h('td', {},
       h('div', { class: 'row-actions' },

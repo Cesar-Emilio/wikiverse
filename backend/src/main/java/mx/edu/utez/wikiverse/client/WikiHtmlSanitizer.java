@@ -66,7 +66,7 @@ public class WikiHtmlSanitizer {
             }
             String title = internalTitle(href, server, articlePrefix);
             if (title != null) {
-                link.attr("href", "/pages/lectura/lector.html?fuente=" + source.getId() + "&titulo="
+                link.attr("href", "pages/lectura/lector.html?fuente=" + source.getId() + "&titulo="
                         + URLEncoder.encode(title, StandardCharsets.UTF_8));
                 link.removeAttr("target").removeAttr("rel");
             } else {

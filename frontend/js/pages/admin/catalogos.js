@@ -1,11 +1,11 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { confirmDialog, openFormDialog } from '/js/core/dialog.js'
-import { $, h } from '/js/core/dom.js'
-import { field } from '/js/core/forms.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
-import { errorMessage } from '/js/core/ui.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { confirmDialog, openFormDialog } from '../../core/dialog.js'
+import { $, h } from '../../core/dom.js'
+import { field } from '../../core/forms.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
+import { errorMessage } from '../../core/ui.js'
 
 const CATALOGS = [
   {

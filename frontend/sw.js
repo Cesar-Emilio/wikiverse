@@ -1,7 +1,7 @@
 // Service worker de Wikiverse.
 // Cambia CACHE_VERSION cada vez que se modifiquen archivos del frontend para que
 // los dispositivos descarguen la versión nueva.
-const CACHE_VERSION = 'v13'
+const CACHE_VERSION = 'v14'
 const CACHE_NAME = `wikiverse-${CACHE_VERSION}`
 // Imágenes de otros sitios (portadas, imágenes de las wikis). No dependen de la versión de la app.
 const IMAGE_CACHE = 'wikiverse-images'
@@ -29,31 +29,35 @@ const MODULES = {
   features: ['offline-pages', 'history', 'follow', 'editor', 'moderation'],
 }
 
+// Raíz de la app: / en local, /wikiverse/ o /wikiverse-test/ detrás del proxy. Las rutas de abajo
+// son relativas a este archivo, así que funcionan en cualquiera.
+const ROOT = new URL('./', self.location).pathname
+
 // Archivos que se guardan al instalar la app para que abra sin conexión
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/404.html',
-  ...PAGES.map((page) => `/pages/${page}.html`),
-  '/manifest.webmanifest',
-  '/favicon.ico',
-  '/css/base.css',
-  '/css/auth.css',
-  '/css/shell.css',
-  '/css/admin.css',
-  '/css/app.css',
-  ...Object.entries(MODULES).flatMap(([folder, names]) => names.map((name) => `/js/${folder}/${name}.js`)),
-  '/js/pages/inicio.js',
-  ...PAGES.map((page) => `/js/pages/${page}.js`),
-  '/assets/icons/logo.svg',
-  '/assets/icons/offline.svg',
-  '/assets/icons/pwa-192x192.png',
-  '/assets/icons/apple-touch-icon-180x180.png',
-  '/assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2',
-  '/assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2',
-  '/assets/fonts/chakra-petch-latin-500-normal.woff2',
-  '/assets/fonts/chakra-petch-latin-600-normal.woff2',
-  '/assets/fonts/chakra-petch-latin-700-normal.woff2',
+  './',
+  'index.html',
+  '404.html',
+  ...PAGES.map((page) => `pages/${page}.html`),
+  'manifest.webmanifest',
+  'favicon.ico',
+  'css/base.css',
+  'css/auth.css',
+  'css/shell.css',
+  'css/admin.css',
+  'css/app.css',
+  ...Object.entries(MODULES).flatMap(([folder, names]) => names.map((name) => `js/${folder}/${name}.js`)),
+  'js/pages/inicio.js',
+  ...PAGES.map((page) => `js/pages/${page}.js`),
+  'assets/icons/logo.svg',
+  'assets/icons/offline.svg',
+  'assets/icons/pwa-192x192.png',
+  'assets/icons/apple-touch-icon-180x180.png',
+  'assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2',
+  'assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2',
+  'assets/fonts/chakra-petch-latin-500-normal.woff2',
+  'assets/fonts/chakra-petch-latin-600-normal.woff2',
+  'assets/fonts/chakra-petch-latin-700-normal.woff2',
 ]
 
 self.addEventListener('install', (event) => {
@@ -80,7 +84,7 @@ self.addEventListener('activate', (event) => {
  *  - Fuentes e íconos ........ cache first (no cambian entre versiones de la app).
  *  - Estilos y scripts ....... stale-while-revalidate (abre al instante y se actualiza detrás).
  *  - Imágenes de otros sitios  cache first en su propia caché (portadas y páginas guardadas sin conexión).
- *  - /api/ ................... solo red: son datos por usuario y deben estar al día.
+ *  - api/ .................... solo red: son datos por usuario y deben estar al día.
  */
 self.addEventListener('fetch', (event) => {
   const { request } = event
@@ -91,11 +95,11 @@ self.addEventListener('fetch', (event) => {
     if (request.destination === 'image' && url.protocol === 'https:') event.respondWith(remoteImage(event, request))
     return
   }
-  if (url.pathname.startsWith('/api/')) return
+  if (url.pathname.startsWith(`${ROOT}api/`)) return
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request))
-  } else if (url.pathname.startsWith('/assets/')) {
+  } else if (url.pathname.startsWith(`${ROOT}assets/`)) {
     event.respondWith(cacheFirst(request))
   } else {
     event.respondWith(staleWhileRevalidate(event, request))
@@ -111,7 +115,7 @@ async function networkFirst(request) {
     return response
   } catch {
     return (await cache.match(request, { ignoreSearch: true }))
-      ?? (await cache.match('/index.html'))
+      ?? (await cache.match('index.html'))
   }
 }
 

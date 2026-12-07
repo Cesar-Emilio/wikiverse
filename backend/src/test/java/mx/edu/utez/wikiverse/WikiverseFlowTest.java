@@ -110,7 +110,7 @@ class WikiverseFlowTest {
                 .andExpect(jsonPath("$.displayTitle").value("Dragón"))
                 .andExpect(jsonPath("$.html", not(containsString("<script"))))
                 .andExpect(jsonPath("$.html", not(containsString("onclick"))))
-                .andExpect(jsonPath("$.html", containsString("/pages/lectura/lector.html?fuente=" + sourceId + "&amp;titulo=Espada+de+diamante")))
+                .andExpect(jsonPath("$.html", containsString("pages/lectura/lector.html?fuente=" + sourceId + "&amp;titulo=Espada+de+diamante")))
                 .andExpect(jsonPath("$.html", containsString("https://prueba.wiki.test/images/dragon.png")))
                 .andExpect(jsonPath("$.originalUrl").value("https://prueba.wiki.test/wiki/Drag%C3%B3n"))
                 .andExpect(jsonPath("$.imageUrl").value("https://prueba.wiki.test/images/dragon.png"));

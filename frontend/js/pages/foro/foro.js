@@ -1,15 +1,15 @@
-import '/js/shell/app.js'
-import { api, ApiError } from '/js/core/api.js'
-import { confirmDialog, openFormDialog } from '/js/core/dialog.js'
-import { $, h } from '/js/core/dom.js'
-import { field } from '/js/core/forms.js'
-import { banDialog, banNotice, banSummary } from '/js/features/moderation.js'
-import { icon } from '/js/shell/menu.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar, roleBadge } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api, ApiError } from '../../core/api.js'
+import { confirmDialog, openFormDialog } from '../../core/dialog.js'
+import { $, h } from '../../core/dom.js'
+import { field } from '../../core/forms.js'
+import { banDialog, banNotice, banSummary } from '../../features/moderation.js'
+import { icon } from '../../shell/menu.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar, roleBadge } from '../../shell/shell.js'
 import {
   alertText, errorMessage, gameCover, loadingText, timeAgo,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const REFRESH_MS = 15000
 const MAX_MESSAGE = 1000
@@ -70,7 +70,7 @@ function threadItem(thread) {
   return h('li', {},
     h('a', {
       class: `thread-item${thread.id === state.openId ? ' is-open' : ''}`,
-      href: `/pages/foro/foro.html?tema=${thread.id}`,
+      href: `pages/foro/foro.html?tema=${thread.id}`,
       'aria-current': thread.id === state.openId ? 'true' : null,
       onClick: (event) => {
         event.preventDefault()
@@ -195,7 +195,7 @@ function threadHeader(detail) {
     h('div', { class: 'thread-head__main' },
       h('p', { class: 'thread-head__game' },
         gameCover({ name: thread.gameName, coverUrl: thread.gameCoverUrl }, 'cover thread-head__cover'),
-        h('a', { href: `/pages/juegos/juego.html?id=${thread.gameId}` }, thread.gameName)),
+        h('a', { href: `pages/juegos/juego.html?id=${thread.gameId}` }, thread.gameName)),
       h('h2', {}, thread.title),
       h('p', { class: 'thread-head__meta' },
         `Abierto por ${thread.authorName} ${timeAgo(thread.createdAt)} · ${thread.messageCount} mensaje${thread.messageCount === 1 ? '' : 's'} · ♥ ${thread.likeCount}`),
@@ -318,7 +318,7 @@ async function openThread(id) {
   setUrl()
   forum.dataset.view = 'thread'
   for (const item of threadList.querySelectorAll('.thread-item')) {
-    const open = item.getAttribute('href') === `/pages/foro/foro.html?tema=${id}`
+    const open = item.getAttribute('href') === `pages/foro/foro.html?tema=${id}`
     item.classList.toggle('is-open', open)
     if (open) item.setAttribute('aria-current', 'true')
     else item.removeAttribute('aria-current')

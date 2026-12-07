@@ -1,4 +1,4 @@
-import { API_URL } from '/js/core/config.js'
+import { API_URL } from './config.js'
 
 const TOKEN_KEY = 'wikiverse.token'
 

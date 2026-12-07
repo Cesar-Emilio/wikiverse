@@ -1,13 +1,13 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { confirmDialog, openFormDialog } from '/js/core/dialog.js'
-import { $, h } from '/js/core/dom.js'
-import { field } from '/js/core/forms.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { confirmDialog, openFormDialog } from '../../core/dialog.js'
+import { $, h } from '../../core/dom.js'
+import { field } from '../../core/forms.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 import {
   alertText, emptyState, errorMessage, formatDate, loadingText, params, readerHref,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const content = $('[data-content]')
 const notice = $('[data-notice]')
@@ -65,15 +65,15 @@ function guidesSection() {
   return h('section', { class: 'detail-section', 'aria-labelledby': 'titulo-guias' },
     h('div', { class: 'section-head' },
       h('h2', { id: 'titulo-guias' }, 'Guías'),
-      h('a', { class: 'button button--primary button--small', href: newHref('/pages/curaduria/editor-guia.html') }, 'Nueva guía')),
+      h('a', { class: 'button button--primary button--small', href: newHref('pages/curaduria/editor-guia.html') }, 'Nueva guía')),
     visible.length
       ? table(['Guía', 'Juego', 'Pasos', 'Estado', 'Actualizada', 'Acciones'], visible.map((guide) => h('tr', {},
-        h('td', {}, h('a', { class: 'data-table__name', href: `/pages/juegos/guia.html?id=${guide.id}` }, guide.title)),
+        h('td', {}, h('a', { class: 'data-table__name', href: `pages/juegos/guia.html?id=${guide.id}` }, guide.title)),
         h('td', {}, guide.gameName),
         h('td', {}, guide.stepCount),
         h('td', {}, statePill(guide.published)),
         h('td', {}, formatDate(guide.updatedAt)),
-        h('td', {}, actions(`/pages/curaduria/editor-guia.html?id=${guide.id}`, 'guides', guide, guide.title)))))
+        h('td', {}, actions(`pages/curaduria/editor-guia.html?id=${guide.id}`, 'guides', guide, guide.title)))))
       : h('p', { class: 'muted' }, 'Aún no hay guías. Una guía enlaza páginas de la wiki en orden, con notas tuyas.'))
 }
 
@@ -82,15 +82,15 @@ function checklistsSection() {
   return h('section', { class: 'detail-section', 'aria-labelledby': 'titulo-checklists' },
     h('div', { class: 'section-head' },
       h('h2', { id: 'titulo-checklists' }, 'Checklists'),
-      h('a', { class: 'button button--primary button--small', href: newHref('/pages/curaduria/editor-checklist.html') }, 'Nueva checklist')),
+      h('a', { class: 'button button--primary button--small', href: newHref('pages/curaduria/editor-checklist.html') }, 'Nueva checklist')),
     visible.length
       ? table(['Checklist', 'Juego', 'Elementos', 'Estado', 'Actualizada', 'Acciones'], visible.map((checklist) => h('tr', {},
-        h('td', {}, h('a', { class: 'data-table__name', href: `/pages/juegos/checklist.html?id=${checklist.id}` }, checklist.title)),
+        h('td', {}, h('a', { class: 'data-table__name', href: `pages/juegos/checklist.html?id=${checklist.id}` }, checklist.title)),
         h('td', {}, checklist.gameName),
         h('td', {}, checklist.itemCount),
         h('td', {}, statePill(checklist.published)),
         h('td', {}, formatDate(checklist.updatedAt)),
-        h('td', {}, actions(`/pages/curaduria/editor-checklist.html?id=${checklist.id}`, 'checklists', checklist, checklist.title)))))
+        h('td', {}, actions(`pages/curaduria/editor-checklist.html?id=${checklist.id}`, 'checklists', checklist, checklist.title)))))
       : h('p', { class: 'muted' }, 'Aún no hay checklists. Sirven para que los jugadores marquen coleccionables, logros o jefes.'))
 }
 

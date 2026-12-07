@@ -1,9 +1,9 @@
-import { $, h } from '/js/core/dom.js'
-import { dropdown, icon } from '/js/shell/menu.js'
-import { logout, ROLE_LABELS } from '/js/core/session.js'
+import { $, appPath, h } from '../core/dom.js'
+import { dropdown, icon } from './menu.js'
+import { logout, ROLE_LABELS } from '../core/session.js'
 
 const READERS = ['JUGADOR', 'CURADOR', 'MODERADOR']
-const HOME_PATHS = ['/', '/index.html']
+const HOME_PATHS = ['', 'index.html']
 
 /**
  * Navegación por rol. Un grupo con `items` se muestra como menú desplegable; el grupo se marca
@@ -12,39 +12,39 @@ const HOME_PATHS = ['/', '/index.html']
 const NAV = [
   {
     label: 'Inicio',
-    href: '/',
+    href: './',
     roles: READERS,
-    match: [...HOME_PATHS, '/pages/lectura/buscar.html', '/pages/lectura/lector.html'],
+    match: [...HOME_PATHS, 'pages/lectura/buscar.html', 'pages/lectura/lector.html'],
     items: [
-      { href: '/pages/juegos/juegos.html', label: 'Juegos', match: ['/pages/juegos/juegos.html', '/pages/juegos/juego.html', '/pages/juegos/guia.html', '/pages/juegos/checklist.html'] },
-      { href: '/pages/lectura/guardadas.html', label: 'Guardadas', match: ['/pages/lectura/guardadas.html'] },
-      { href: '/pages/lectura/historial.html', label: 'Historial', match: ['/pages/lectura/historial.html'] },
+      { href: 'pages/juegos/juegos.html', label: 'Juegos', match: ['pages/juegos/juegos.html', 'pages/juegos/juego.html', 'pages/juegos/guia.html', 'pages/juegos/checklist.html'] },
+      { href: 'pages/lectura/guardadas.html', label: 'Guardadas', match: ['pages/lectura/guardadas.html'] },
+      { href: 'pages/lectura/historial.html', label: 'Historial', match: ['pages/lectura/historial.html'] },
     ],
   },
-  { label: 'Inicio', href: '/', roles: ['SUPERADMIN'], match: HOME_PATHS },
+  { label: 'Inicio', href: './', roles: ['SUPERADMIN'], match: HOME_PATHS },
   {
     label: 'Administración',
     roles: ['SUPERADMIN'],
     items: [
-      { href: '/pages/admin/juegos.html', label: 'Juegos', match: ['/pages/admin/juegos.html'] },
-      { href: '/pages/admin/wikis.html', label: 'Wikis', match: ['/pages/admin/wikis.html'] },
-      { href: '/pages/admin/catalogos.html', label: 'Plataformas y géneros', match: ['/pages/admin/catalogos.html'] },
-      { href: '/pages/admin/usuarios.html', label: 'Usuarios', match: ['/pages/admin/usuarios.html'] },
-      { href: '/pages/moderacion/moderacion.html', label: 'Moderación del foro', match: ['/pages/moderacion/moderacion.html'] },
+      { href: 'pages/admin/juegos.html', label: 'Juegos', match: ['pages/admin/juegos.html'] },
+      { href: 'pages/admin/wikis.html', label: 'Wikis', match: ['pages/admin/wikis.html'] },
+      { href: 'pages/admin/catalogos.html', label: 'Plataformas y géneros', match: ['pages/admin/catalogos.html'] },
+      { href: 'pages/admin/usuarios.html', label: 'Usuarios', match: ['pages/admin/usuarios.html'] },
+      { href: 'pages/moderacion/moderacion.html', label: 'Moderación del foro', match: ['pages/moderacion/moderacion.html'] },
     ],
   },
-  { label: 'Foro', href: '/pages/foro/foro.html', match: ['/pages/foro/foro.html'] },
+  { label: 'Foro', href: 'pages/foro/foro.html', match: ['pages/foro/foro.html'] },
   {
-    label: 'Curaduría', href: '/pages/curaduria/curaduria.html', roles: ['CURADOR'], match: ['/pages/curaduria/curaduria.html', '/pages/curaduria/editor-guia.html', '/pages/curaduria/editor-checklist.html'],
+    label: 'Curaduría', href: 'pages/curaduria/curaduria.html', roles: ['CURADOR'], match: ['pages/curaduria/curaduria.html', 'pages/curaduria/editor-guia.html', 'pages/curaduria/editor-checklist.html'],
   },
-  { label: 'Moderación', href: '/pages/moderacion/moderacion.html', roles: ['MODERADOR'], match: ['/pages/moderacion/moderacion.html'] },
+  { label: 'Moderación', href: 'pages/moderacion/moderacion.html', roles: ['MODERADOR'], match: ['pages/moderacion/moderacion.html'] },
 ]
 
 export function roleBadge(role) {
   return h('span', { class: `role-badge role-badge--${role.toLowerCase()}` }, ROLE_LABELS[role])
 }
 
-const here = (paths = []) => paths.includes(location.pathname)
+const here = (paths = []) => paths.includes(appPath())
 
 function navGroup(group) {
   const current = here(group.match) || group.items.some((item) => here(item.match))
@@ -57,7 +57,7 @@ function navGroup(group) {
   // toque abre el menú y el segundo navega.
   const className = `nav-link nav-link--dropdown${current ? ' is-current' : ''}`
   const trigger = group.href
-    ? h('a', { class: className, href: group.href, 'aria-current': here(HOME_PATHS) && group.href === '/' ? 'page' : null }, group.label)
+    ? h('a', { class: className, href: group.href, 'aria-current': here(HOME_PATHS) && group.href === './' ? 'page' : null }, group.label)
     : h('button', { type: 'button', class: className }, group.label)
   return dropdown({ trigger, items: options, label: group.label, className: 'dropdown--nav dropdown--hover' })
 }
@@ -68,7 +68,7 @@ function navLink(item) {
 
 /** Buscador global: lleva a la página de resultados con lo que se escribió. */
 function searchBox() {
-  const query = location.pathname === '/pages/lectura/buscar.html' ? new URLSearchParams(location.search).get('q') ?? '' : ''
+  const query = appPath() === 'pages/lectura/buscar.html' ? new URLSearchParams(location.search).get('q') ?? '' : ''
   const input = h('input', {
     class: 'topbar__search-input',
     id: 'buscar-global',
@@ -81,7 +81,7 @@ function searchBox() {
     placeholder: 'Busca en todos los juegos y wikis',
   })
   input.value = query
-  return h('form', { class: 'topbar__search', role: 'search', action: '/pages/lectura/buscar.html', 'data-topbar-search': true },
+  return h('form', { class: 'topbar__search', role: 'search', action: 'pages/lectura/buscar.html', 'data-topbar-search': true },
     h('label', { class: 'visually-hidden', for: 'buscar-global' }, 'Buscar en las wikis'),
     icon('search', 18),
     input,
@@ -100,9 +100,9 @@ function profileMenu(user) {
         h('strong', {}, user.username),
         user.email && h('span', { class: 'muted' }, user.email),
         roleBadge(user.role))),
-    reader && h('a', { class: 'dropdown__item', href: '/pages/lectura/historial.html' }, icon('clock', 18), 'Historial'),
-    reader && h('a', { class: 'dropdown__item', href: '/pages/lectura/guardadas.html' }, icon('star', 18), 'Guardadas'),
-    reader && h('a', { class: 'dropdown__item', href: '/pages/juegos/juegos.html' }, icon('grid', 18), 'Mis juegos'),
+    reader && h('a', { class: 'dropdown__item', href: 'pages/lectura/historial.html' }, icon('clock', 18), 'Historial'),
+    reader && h('a', { class: 'dropdown__item', href: 'pages/lectura/guardadas.html' }, icon('star', 18), 'Guardadas'),
+    reader && h('a', { class: 'dropdown__item', href: 'pages/juegos/juegos.html' }, icon('grid', 18), 'Mis juegos'),
     h('hr', { class: 'dropdown__divider' }),
     h('button', { type: 'button', class: 'dropdown__item dropdown__item--danger', onClick: logout }, icon('logout', 18), 'Cerrar sesión'),
   ]
@@ -115,9 +115,9 @@ export function renderTopbar(user) {
   const reader = READERS.includes(user.role)
 
   $('[data-topbar]').replaceChildren(
-    h('a', { href: '/', class: 'topbar__brand', 'aria-label': 'Wikiverse, inicio' },
+    h('a', { href: './', class: 'topbar__brand', 'aria-label': 'Wikiverse, inicio' },
       h('span', { class: 'logo' },
-        h('img', { src: '/assets/icons/logo.svg', alt: '', width: 32, height: 32 }),
+        h('img', { src: 'assets/icons/logo.svg', alt: '', width: 32, height: 32 }),
         h('span', { class: 'logo__name' }, 'Wikiverse'))),
     h('nav', { class: 'topbar__nav', 'aria-label': 'Principal' },
       groups.map((group) => (group.items ? navGroup(group) : navLink(group)))),

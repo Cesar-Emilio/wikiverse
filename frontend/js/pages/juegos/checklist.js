@@ -1,11 +1,11 @@
-import '/js/shell/app.js'
-import { api } from '/js/core/api.js'
-import { $, h } from '/js/core/dom.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api } from '../../core/api.js'
+import { $, h } from '../../core/dom.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 import {
   alertText, errorMessage, loadingText, params, progressBar, readerHref,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const content = $('[data-content]')
 let checklist = null
@@ -57,7 +57,7 @@ function render() {
   document.title = `${checklist.title} - Wikiverse`
   content.replaceChildren(
     h('nav', { class: 'breadcrumbs', 'aria-label': 'Ruta' },
-      h('a', { href: `/pages/juegos/juego.html?id=${checklist.gameId}` }, checklist.gameName), ' / Checklist'),
+      h('a', { href: `pages/juegos/juego.html?id=${checklist.gameId}` }, checklist.gameName), ' / Checklist'),
     h('header', { class: 'doc-header' },
       h('h1', {}, checklist.title),
       checklist.description && h('p', { class: 'page__lead' }, checklist.description),
@@ -87,7 +87,7 @@ async function load() {
     render()
   } catch (error) {
     content.replaceChildren(alertText(errorMessage(error, 'No se pudo cargar la checklist.')),
-      h('a', { href: '/pages/juegos/juegos.html' }, 'Ver juegos'))
+      h('a', { href: 'pages/juegos/juegos.html' }, 'Ver juegos'))
   }
 }
 

@@ -1,8 +1,8 @@
-import '/js/shell/app.js'
-import { ApiError } from '/js/core/api.js'
-import { $ } from '/js/core/dom.js'
-import { EMAIL_PATTERN, setFormAlert, setSending, showFieldErrors } from '/js/core/forms.js'
-import { guestOnly, register } from '/js/core/session.js'
+import '../../shell/app.js'
+import { ApiError } from '../../core/api.js'
+import { $ } from '../../core/dom.js'
+import { EMAIL_PATTERN, setFormAlert, setSending, showFieldErrors } from '../../core/forms.js'
+import { guestOnly, register } from '../../core/session.js'
 
 const USERNAME_PATTERN = /^[A-Za-z0-9_.-]{3,30}$/
 
@@ -37,7 +37,7 @@ if (guestOnly()) {
     setSending(form, true, 'Creando cuenta…')
     try {
       await register(data)
-      location.replace('/')
+      location.replace('./')
     } catch (error) {
       if (error instanceof ApiError) {
         showFieldErrors(form, error.fields)

@@ -1,6 +1,6 @@
-import { ApiError } from '/js/core/api.js'
-import { $, h } from '/js/core/dom.js'
-import { setFormAlert, setSending, showFieldErrors } from '/js/core/forms.js'
+import { ApiError } from './api.js'
+import { $, h } from './dom.js'
+import { setFormAlert, setSending, showFieldErrors } from './forms.js'
 
 /**
  * Abre una ventana modal con un formulario. `onSubmit` recibe el formulario y puede

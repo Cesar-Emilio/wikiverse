@@ -1,4 +1,4 @@
-import { $, $$, h } from '/js/core/dom.js'
+import { $, $$, h } from './dom.js'
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

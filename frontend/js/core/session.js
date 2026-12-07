@@ -1,5 +1,5 @@
-import { api, ApiError, SESSION_EXPIRED_EVENT, tokenStore } from '/js/core/api.js'
-import { clearPages } from '/js/features/offline-pages.js'
+import { api, ApiError, SESSION_EXPIRED_EVENT, tokenStore } from './api.js'
+import { clearPages } from '../features/offline-pages.js'
 
 const USER_KEY = 'wikiverse.user'
 const EXPIRES_KEY = 'wikiverse.expiresAt'
@@ -45,14 +45,14 @@ export async function register(data) {
 export function logout() {
   clearSession()
   // Las páginas guardadas para leer sin conexión pertenecen a esta cuenta
-  clearPages().finally(() => location.replace('/pages/auth/login.html'))
+  clearPages().finally(() => location.replace('pages/auth/login.html'))
 }
 
 window.addEventListener(SESSION_EXPIRED_EVENT, logout)
 
 /** Solo acepta rutas internas para evitar redirecciones a otros sitios. */
 export function safeRedirectTarget(value) {
-  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : '/'
+  return typeof value === 'string' && value.startsWith('/') && !value.startsWith('//') ? value : './'
 }
 
 function reveal() {
@@ -68,11 +68,11 @@ export function requireUser(roles = null) {
   if (!user) {
     clearSession()
     const from = encodeURIComponent(location.pathname)
-    location.replace(`/pages/auth/login.html?from=${from}`)
+    location.replace(`pages/auth/login.html?from=${from}`)
     return null
   }
   if (roles && !roles.includes(user.role)) {
-    location.replace('/')
+    location.replace('./')
     return null
   }
   reveal()
@@ -80,7 +80,7 @@ export function requireUser(roles = null) {
   api('/api/auth/me')
     .then((fresh) => {
       localStorage.setItem(USER_KEY, JSON.stringify(fresh))
-      if (roles && !roles.includes(fresh.role)) location.replace('/')
+      if (roles && !roles.includes(fresh.role)) location.replace('./')
     })
     .catch((error) => {
       // Sin conexión se conserva la sesión; si el servidor la rechaza, se cierra
@@ -93,7 +93,7 @@ export function requireUser(roles = null) {
 /** Login y registro: si ya hay sesión, no tiene caso mostrarlos. */
 export function guestOnly() {
   if (getCachedUser()) {
-    location.replace('/')
+    location.replace('./')
     return false
   }
   reveal()

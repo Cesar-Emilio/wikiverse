@@ -1,14 +1,14 @@
-import '/js/shell/app.js'
-import { api, ApiError } from '/js/core/api.js'
-import { openFormDialog } from '/js/core/dialog.js'
-import { $, h } from '/js/core/dom.js'
-import { field } from '/js/core/forms.js'
-import { readPage, removePage, storePage } from '/js/features/offline-pages.js'
-import { requireUser } from '/js/core/session.js'
-import { renderTopbar } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api, ApiError } from '../../core/api.js'
+import { openFormDialog } from '../../core/dialog.js'
+import { $, h } from '../../core/dom.js'
+import { field } from '../../core/forms.js'
+import { readPage, removePage, storePage } from '../../features/offline-pages.js'
+import { requireUser } from '../../core/session.js'
+import { renderTopbar } from '../../shell/shell.js'
 import {
   alertText, emptyState, errorMessage, formatDate, loadingText, params, statusPill,
-} from '/js/core/ui.js'
+} from '../../core/ui.js'
 
 const content = $('[data-content]')
 const sourceId = Number(params.get('fuente'))
@@ -130,14 +130,14 @@ function render(page, { savedItem, offlineCopy, canFeature }) {
 
   const article = h('article', { class: 'wiki-content', lang: page.language ?? null })
   article.append(toSafeFragment(page.html))
-  // Copias guardadas antes de mover el lector a /pages/lectura/ traen los enlaces con la ruta vieja
-  for (const link of article.querySelectorAll('a[href^="/lector.html?"]')) {
-    link.setAttribute('href', link.getAttribute('href').replace('/lector.html', '/pages/lectura/lector.html'))
+  // Copias guardadas con versiones anteriores traen enlaces absolutos (/lector.html o /pages/lectura/lector.html)
+  for (const link of article.querySelectorAll('a[href^="/lector.html?"], a[href^="/pages/lectura/lector.html?"]')) {
+    link.setAttribute('href', 'pages/lectura/lector.html' + link.getAttribute('href').slice(link.getAttribute('href').indexOf('?')))
   }
 
   content.replaceChildren(
     h('nav', { class: 'breadcrumbs', 'aria-label': 'Ruta' },
-      h('a', { href: `/pages/juegos/juego.html?id=${page.gameId}` }, page.gameName), ' / ', h('span', {}, page.siteName)),
+      h('a', { href: `pages/juegos/juego.html?id=${page.gameId}` }, page.gameName), ' / ', h('span', {}, page.siteName)),
     h('header', { class: 'reader__header' },
       h('h1', {}, page.displayTitle),
       h('div', { class: 'reader__actions' },
@@ -168,7 +168,7 @@ async function canFeatureIn(gameId, role) {
 async function load(user) {
   if (!sourceId || !requestedTitle) {
     content.replaceChildren(emptyState('Falta la página', 'Abre una página desde la búsqueda, una guía o tus guardadas.',
-      h('a', { class: 'button button--primary', href: '/pages/lectura/buscar.html' }, 'Ir a buscar')))
+      h('a', { class: 'button button--primary', href: 'pages/lectura/buscar.html' }, 'Ir a buscar')))
     return
   }
   content.replaceChildren(loadingText('Cargando la página…'))
@@ -187,7 +187,7 @@ async function load(user) {
       return
     }
     content.replaceChildren(alertText(errorMessage(error, 'No se pudo abrir la página.')),
-      h('p', {}, h('a', { href: '/pages/lectura/buscar.html' }, 'Volver a buscar')))
+      h('p', {}, h('a', { href: 'pages/lectura/buscar.html' }, 'Volver a buscar')))
   }
 }
 

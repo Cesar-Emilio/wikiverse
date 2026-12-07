@@ -1,8 +1,8 @@
-import '/js/shell/app.js'
-import { api, ApiError } from '/js/core/api.js'
-import { $, h } from '/js/core/dom.js'
-import { requireUser, ROLE_LABELS } from '/js/core/session.js'
-import { renderTopbar, roleBadge } from '/js/shell/shell.js'
+import '../../shell/app.js'
+import { api, ApiError } from '../../core/api.js'
+import { $, h } from '../../core/dom.js'
+import { requireUser, ROLE_LABELS } from '../../core/session.js'
+import { renderTopbar, roleBadge } from '../../shell/shell.js'
 
 const ROLES = ['SUPERADMIN', 'CURADOR', 'MODERADOR', 'JUGADOR']
 const dateFormat = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium' })

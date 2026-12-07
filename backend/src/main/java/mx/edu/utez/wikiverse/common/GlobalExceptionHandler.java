@@ -2,6 +2,7 @@ package mx.edu.utez.wikiverse.common;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -10,6 +11,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -33,9 +35,27 @@ public class GlobalExceptionHandler {
                 .body(ApiError.of(400, "Hay datos inválidos en la solicitud", fields));
     }
 
+    /** Validaciones de parámetros de la URL (por ejemplo, el texto de búsqueda). */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    ResponseEntity<ApiError> handleParamValidation(HandlerMethodValidationException ex) {
+        String message = ex.getAllErrors().stream()
+                .map(error -> error.getDefaultMessage())
+                .filter(text -> text != null && !text.isBlank())
+                .findFirst()
+                .orElse("Hay datos inválidos en la solicitud");
+        return ResponseEntity.badRequest().body(ApiError.of(400, message));
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex) {
         return ResponseEntity.badRequest().body(ApiError.of(400, "El cuerpo de la solicitud no es válido"));
+    }
+
+    /** Ocurre sobre todo al eliminar un registro que otros datos todavía usan. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<ApiError> handleIntegrity(DataIntegrityViolationException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of(409,
+                "No se puede completar porque hay información relacionada. Si quieres retirarlo, desactívalo."));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

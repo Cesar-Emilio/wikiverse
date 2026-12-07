@@ -1,0 +1,17 @@
+{
+  "name": "Wikiverse",
+  "short_name": "Wikiverse",
+  "description": "Las wikis de tus videojuegos en un solo lugar, sin anuncios y sin conexión.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#1c1e3a",
+  "background_color": "#eef0f5",
+  "icons": [
+    { "src": "/assets/icons/pwa-64x64.png", "sizes": "64x64", "type": "image/png" },
+    { "src": "/assets/icons/pwa-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icons/pwa-512x512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/icons/maskable-icon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

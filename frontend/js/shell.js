@@ -76,7 +76,7 @@ function searchBox() {
     maxlength: 100,
     required: true,
     autocomplete: 'off',
-    placeholder: 'Busca un objeto, jefe o mecánica',
+    placeholder: 'Busca en todos los juegos y wikis',
   })
   input.value = query
   return h('form', { class: 'topbar__search', role: 'search', action: '/buscar.html', 'data-topbar-search': true },

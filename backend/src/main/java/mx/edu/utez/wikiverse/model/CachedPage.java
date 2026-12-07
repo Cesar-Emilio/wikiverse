@@ -38,8 +38,9 @@ public class CachedPage {
     @Column(name = "display_title", nullable = false, length = 255)
     private String displayTitle;
 
+    // MEDIUMTEXT en MySQL (hasta 16 MB): sin longitud, Hibernate crea un TINYTEXT de 255 bytes
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, length = 16_777_215)
     private String html;
 
     /** Imagen principal de la página (la del cuadro de información, si tiene). */

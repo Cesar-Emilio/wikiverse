@@ -27,18 +27,23 @@ const state = {
   order: 'populares',
 }
 
-/** «quedan 13 h», «quedan 25 min». */
-function timeLeft(expiresAt) {
-  const minutes = Math.max(0, Math.round((new Date(expiresAt) - Date.now()) / 60000))
-  if (minutes < 60) return `quedan ${minutes} min`
-  return `quedan ${Math.floor(minutes / 60)} h`
+/** Minutos u horas en formato corto: «25 min», «3 h». */
+function shortSpan(minutes) {
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h`
 }
 
-const isUrgent = (expiresAt) => new Date(expiresAt) - Date.now() < 3 * 3600 * 1000
+const minutesUntil = (date) => Math.max(0, Math.round((new Date(date) - Date.now()) / 60000))
+const minutesSince = (date) => Math.max(0, Math.floor((Date.now() - new Date(date)) / 60000))
 
-function expiryBadge(thread, long = false) {
-  return h('span', { class: `expiry${isUrgent(thread.expiresAt) ? ' expiry--urgent' : ''}`, title: 'Tiempo antes de desaparecer si nadie escribe' },
-    icon('clock', 14), long ? `Desaparece si nadie escribe: ${timeLeft(thread.expiresAt)}` : timeLeft(thread.expiresAt))
+/** «Última actividad: hace 3 h». En rojo cuando al tema le quedan menos de 3 horas sin mensajes. */
+function activityBadge(thread) {
+  const since = minutesSince(thread.lastActivityAt)
+  const urgent = minutesUntil(thread.expiresAt) < 180
+  return h('span', {
+    class: `expiry${urgent ? ' expiry--urgent' : ''}`,
+    title: `Si nadie escribe, desaparece en ${shortSpan(minutesUntil(thread.expiresAt))}`,
+  },
+  icon('clock', 14), `Última actividad: ${since < 1 ? 'hace un momento' : `hace ${shortSpan(since)}`}`)
 }
 
 function setUrl() {
@@ -78,7 +83,7 @@ function threadItem(thread) {
       h('span', { class: 'thread-item__stats' },
         h('span', { title: 'Mensajes' }, `💬 ${thread.messageCount}`),
         h('span', { title: 'Me gusta' }, `♥ ${thread.likeCount}`),
-        expiryBadge(thread)))))
+        activityBadge(thread)))))
 }
 
 function renderCapacity() {
@@ -175,7 +180,7 @@ function threadHeader(detail) {
       h('h2', {}, thread.title),
       h('p', { class: 'thread-head__meta' },
         `Abierto por ${thread.authorName} ${timeAgo(thread.createdAt)} · ${thread.messageCount} mensaje${thread.messageCount === 1 ? '' : 's'} · ♥ ${thread.likeCount}`),
-      expiryBadge(thread, true)),
+      activityBadge(thread)),
     detail.canDelete && h('button', {
       type: 'button',
       class: 'button button--small button--danger-quiet',

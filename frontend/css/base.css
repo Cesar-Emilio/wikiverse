@@ -1,0 +1,333 @@
+/* Tipografías locales (subconjunto latino) para que también carguen sin conexión */
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/chakra-petch-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/chakra-petch-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Chakra Petch';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/chakra-petch-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+  /* Paleta */
+  --ink: #1c1e3a;
+  --ink-soft: #4a4d6e;
+  --paper: #eef0f5;
+  --surface: #ffffff;
+  --line: #c9cddc;
+  --mana: #3446d4;
+  --mana-dark: #2532a6;
+  --gold: #e2a227;
+  --ruby: #c4314b;
+  --moss: #2f8f5b;
+
+  /* Tipografía: escala de cuarta mayor (1.25) */
+  --font-display: 'Chakra Petch', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.563rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+  --step-5: 3.052rem;
+
+  --radius: 6px;
+  --press: 3px 3px 0 var(--ink);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Las páginas protegidas se muestran hasta que se valida la sesión */
+body[data-guard] {
+  visibility: hidden;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--mana);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+/* Botones: se "presionan" como un botón físico de control */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.button--primary {
+  background: var(--mana);
+  color: #fff;
+  box-shadow: var(--press);
+}
+
+.button--primary:hover {
+  background: var(--mana-dark);
+}
+
+.button--primary:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.button--quiet {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink);
+}
+
+.button--quiet:hover {
+  border-color: var(--line);
+}
+
+.button--block {
+  width: 100%;
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Formularios */
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field label {
+  font-weight: 700;
+}
+
+.field input,
+.field textarea,
+.input,
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.field textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.input:focus,
+select:focus {
+  border-color: var(--mana);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(52 70 212 / 0.25);
+}
+
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'],
+.field select[aria-invalid='true'] {
+  border-color: var(--ruby);
+}
+
+.field__hint {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.field__error {
+  color: var(--ruby);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--ruby);
+  border-radius: var(--radius);
+  background: #fbe9ec;
+  color: #7d1426;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--moss);
+  border-radius: var(--radius);
+  background: #e3f3ea;
+  color: #1c5a39;
+}
+
+.notice:empty {
+  display: none;
+}
+
+/* Insignias de rol con colores de "rareza" */
+.role-badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.role-badge--superadmin {
+  color: #9a6a06;
+  background: #fdf3dc;
+}
+
+.role-badge--curador {
+  color: var(--mana);
+  background: #e7e9fb;
+}
+
+.role-badge--moderador {
+  color: var(--ruby);
+  background: #fbe9ec;
+}
+
+.role-badge--jugador {
+  color: var(--moss);
+  background: #e3f3ea;
+}
+
+/* Aviso de modo sin conexión */
+.offline-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem clamp(1rem, 4vw, 2rem);
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.offline-banner img {
+  flex: none;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo__name {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.not-found {
+  display: grid;
+  place-items: start;
+  gap: 1rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 6rem 1.5rem;
+}
+
+.not-found h1 {
+  font-size: var(--step-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

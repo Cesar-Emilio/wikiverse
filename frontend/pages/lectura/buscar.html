@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <base href="../../" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1c1e3a" />
+    <title>Buscar - Wikiverse</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="favicon.ico" sizes="48x48" />
+    <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon-180x180.png" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/shell.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <script type="module" src="js/pages/lectura/buscar.js"></script>
+  </head>
+  <body data-guard="auth">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="topbar" data-topbar></header>
+    <div data-offline-banner></div>
+
+    <main id="contenido" class="shell__main shell__main--wide">
+      <div class="search-layout">
+        <aside class="filters" aria-labelledby="titulo-filtros">
+          <details class="filters__panel" open data-filters-panel>
+            <summary><h2 id="titulo-filtros">Filtros</h2></summary>
+            <form class="filters__form" data-filters>
+              <fieldset class="filters__group">
+                <legend>Buscar en</legend>
+                <label class="filters__option"><input type="radio" name="en" value="todo" checked /> Título y contenido</label>
+                <label class="filters__option"><input type="radio" name="en" value="titulo" /> Solo el título</label>
+              </fieldset>
+
+              <fieldset class="filters__group">
+                <legend>Juegos</legend>
+                <div class="filters__quick">
+                  <button type="button" class="chip" data-pick="all">Todos</button>
+                  <button type="button" class="chip" data-pick="followed">Los que sigo</button>
+                </div>
+                <div class="filters__games" data-games><p class="muted">Cargando juegos…</p></div>
+              </fieldset>
+
+              <fieldset class="filters__group">
+                <legend>Resultados por wiki</legend>
+                <div class="segmented">
+                  <label><input type="radio" name="limite" value="6" checked /><span>6</span></label>
+                  <label><input type="radio" name="limite" value="10" /><span>10</span></label>
+                  <label><input type="radio" name="limite" value="20" /><span>20</span></label>
+                </div>
+              </fieldset>
+
+              <label class="filters__option filters__option--toggle">
+                <input type="checkbox" name="vacias" value="1" /> Mostrar wikis sin resultados
+              </label>
+            </form>
+          </details>
+        </aside>
+
+        <section class="search-main" aria-labelledby="titulo-busqueda">
+          <header class="search-head">
+            <h1 id="titulo-busqueda" data-heading>Buscar en las wikis</h1>
+            <p class="muted" role="status" data-summary></p>
+          </header>
+          <div class="search-results" aria-live="polite" data-content></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

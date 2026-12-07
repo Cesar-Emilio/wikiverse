@@ -1,0 +1,45 @@
+# Wikiverse: API (Spring Boot) y frontend (nginx). Lo levanta Jenkins con:
+#   docker compose -p wikiverse-<test|prod> --env-file <credencial> up -d
+# Ningún contenedor publica puertos en el host. Redes compartidas de la EC2:
+#   proxy-net: nginx alcanza al frontend y a la API por nombre
+#   db-net:    solo la API llega a MySQL (el frontend y nginx no la ven)
+services:
+  api:
+    build: ./backend
+    image: wikiverse-api:${APP_ENV:?Falta APP_ENV (test o prod)}
+    container_name: wikiverse-api-${APP_ENV}
+    restart: unless-stopped
+    environment:
+      DB_HOST: ${DB_HOST:-mysql}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:?Falta DB_NAME}
+      DB_USER: ${DB_USER:?Falta DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-8h}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Falta CORS_ALLOWED_ORIGINS}
+      SUPERADMIN_USERNAME: ${SUPERADMIN_USERNAME:-superadmin}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:?Falta SUPERADMIN_EMAIL}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:?Falta SUPERADMIN_PASSWORD}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      # La EC2 comparte memoria con Jenkins, MySQL y los demás proyectos
+      JAVA_TOOL_OPTIONS: ${JAVA_OPTS:--Xmx320m}
+    networks:
+      - proxy-net
+      - db-net
+
+  front:
+    build: ./frontend
+    image: wikiverse-front:${APP_ENV}
+    container_name: wikiverse-front-${APP_ENV}
+    restart: unless-stopped
+    depends_on:
+      - api
+    networks:
+      - proxy-net
+
+networks:
+  proxy-net:
+    external: true
+  db-net:
+    external: true

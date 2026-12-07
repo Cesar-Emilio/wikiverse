@@ -62,12 +62,10 @@ En una EC2 con Docker y Jenkins, detrás de un proxy inverso con HTTPS:
 
 Los pasos están en [infra/README.md](infra/README.md).
 
-## Flujo de ramas
-
-```
-main (subida inicial) → develop → [PR] → test → [PR] → prod
-```
-
 ## Atribución
 
 El contenido de las wikis consultadas pertenece a sus respectivas comunidades y se muestra bajo su licencia (generalmente CC BY-SA), con enlace a la página original.
+
+## Version
+
+1.0

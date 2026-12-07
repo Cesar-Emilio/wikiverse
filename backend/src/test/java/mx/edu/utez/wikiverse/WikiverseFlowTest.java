@@ -91,6 +91,15 @@ class WikiverseFlowTest {
                 .andExpect(jsonPath("$.sources[0].results[0].title").value("Dragón"))
                 .andExpect(jsonPath("$.sources[0].results[0].snippet").value("El dragón final"));
 
+        // Solo en el título: se usa el prefijo intitle: de CirrusSearch
+        when(wikiClient.search(eq(wikiUrl), eq("intitle:dragon"), eq(10)))
+                .thenReturn(List.of(new SearchHit("Dragón negro", "")));
+        send(get("/api/wiki/search?q=dragon&match=title&limit=10&gameId=" + gameId + "&gameId=999999"), player, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.query").value("dragon"))
+                .andExpect(jsonPath("$.sources.length()").value(1))
+                .andExpect(jsonPath("$.sources[0].results[0].title").value("Dragón negro"));
+
         when(wikiClient.parse(eq(wikiUrl), anyString())).thenReturn(new ParsedPage("Dragón", "<i>Dragón</i>", """
                 <p onclick="robar()">Jefe final.<script>alert(1)</script></p>
                 <a href="/wiki/Espada_de_diamante">Espada</a>

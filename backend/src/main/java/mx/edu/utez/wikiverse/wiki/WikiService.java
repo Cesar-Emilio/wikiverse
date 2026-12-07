@@ -13,7 +13,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -21,7 +23,8 @@ import java.util.concurrent.Future;
 @Service
 public class WikiService {
 
-    private static final int RESULTS_PER_WIKI = 6;
+    public static final int DEFAULT_RESULTS_PER_WIKI = 6;
+    public static final int MAX_RESULTS_PER_WIKI = 20;
     private static final int MAX_WIKIS_PER_SEARCH = 10;
     private static final Duration CACHE_TTL = Duration.ofHours(12);
 
@@ -40,21 +43,31 @@ public class WikiService {
         this.tx = tx;
     }
 
-    /** Busca al mismo tiempo en todas las wikis vigentes (o en las de un juego). */
-    public SearchResponse search(String query, Long gameId) {
-        List<WikiSource> targets = sources.findSearchable(gameId).stream().limit(MAX_WIKIS_PER_SEARCH).toList();
+    /**
+     * Busca al mismo tiempo en las wikis vigentes de los juegos elegidos (en todas si no se elige ninguno).
+     * Con {@code titleOnly} solo cuentan las páginas cuyo título coincide; si no, también su contenido.
+     */
+    public SearchResponse search(String query, Collection<Long> gameIds, boolean titleOnly, int limit) {
+        Set<Long> games = gameIds == null ? Set.of() : Set.copyOf(gameIds);
+        List<WikiSource> targets = sources.findSearchable(null).stream()
+                .filter(source -> games.isEmpty() || games.contains(source.getGame().getId()))
+                .limit(MAX_WIKIS_PER_SEARCH)
+                .toList();
+        // CirrusSearch (Fandom, wiki.gg y la mayoría de las wikis grandes) entiende el prefijo intitle:
+        String wikiQuery = titleOnly ? "intitle:" + query : query;
+        int perWiki = Math.clamp(limit, 1, MAX_RESULTS_PER_WIKI);
         try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<Future<SourceResults>> futures = targets.stream()
-                    .map(source -> executor.submit(() -> searchOne(source, query)))
+                    .map(source -> executor.submit(() -> searchOne(source, wikiQuery, perWiki)))
                     .toList();
             List<SourceResults> results = futures.stream().map(WikiService::await).toList();
             return new SearchResponse(query, results);
         }
     }
 
-    private SourceResults searchOne(WikiSource source, String query) {
+    private SourceResults searchOne(WikiSource source, String query, int limit) {
         try {
-            List<Result> hits = client.search(source.getApiUrl(), query, RESULTS_PER_WIKI).stream()
+            List<Result> hits = client.search(source.getApiUrl(), query, limit).stream()
                     .map(hit -> new Result(hit.title(), sanitizer.toText(hit.snippetHtml())))
                     .toList();
             return results(source, hits, null);

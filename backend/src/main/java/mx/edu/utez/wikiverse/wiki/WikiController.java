@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/wiki")
 public class WikiController {
@@ -24,8 +26,10 @@ public class WikiController {
     public SearchResponse search(
             @RequestParam("q") @NotBlank(message = "Escribe qué quieres buscar")
             @Size(min = 2, max = 100, message = "La búsqueda debe tener entre 2 y 100 caracteres") String query,
-            @RequestParam(required = false) Long gameId) {
-        return wikiService.search(query.trim(), gameId);
+            @RequestParam(name = "gameId", required = false) List<Long> gameIds,
+            @RequestParam(defaultValue = "all") String match,
+            @RequestParam(defaultValue = "" + WikiService.DEFAULT_RESULTS_PER_WIKI) int limit) {
+        return wikiService.search(query.trim(), gameIds, "title".equalsIgnoreCase(match), limit);
     }
 
     @GetMapping("/sources/{sourceId}/page")

@@ -1,6 +1,6 @@
 # Wikiverse
 
-Hub de wikis de videojuegos: un solo buscador para consultar las wikis de distintos juegos (Fandom, wiki.gg y wikis independientes basadas en MediaWiki), con lectura limpia sin anuncios, guías curadas, checklists de coleccionables y lectura sin conexión.
+Hub de wikis de videojuegos: un solo buscador para consultar las wikis de distintos juegos (Fandom, wiki.gg y wikis independientes basadas en MediaWiki), con lectura limpia sin anuncios, guías curadas, checklists de coleccionables y lectura sin conexión. si es
 
 ## Problema
 
